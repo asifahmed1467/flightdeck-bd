@@ -74,14 +74,46 @@ describe('createEnv().get', () => {
   });
 });
 
-describe('createEnv().validateAtBoot', () => {
-  it('passes with no variables outside Vercel production (Phase 0 has no secrets)', () => {
-    expect(() => {
-      createEnv({}).validateAtBoot();
-    }).not.toThrow();
+describe('createEnv().find', () => {
+  it('returns undefined instead of throwing for a missing or invalid group', () => {
+    expect(createEnv({}).find('payments')).toBeUndefined();
+    expect(createEnv({ SENTRY_DSN: 'not-a-url' }).find('observability')).toBeUndefined();
+  });
+});
+
+describe('createEnv().bootWarnings', () => {
+  const warnings = (source: Record<string, string>) => createEnv(source).bootWarnings().join('\n');
+
+  it('never throws, even on Vercel production with nothing set', () => {
+    expect(() => createEnv({ VERCEL_ENV: 'production' }).bootWarnings()).not.toThrow();
   });
 
-  it('passes with an unedited copy of .env.example (blank values plus prefilled defaults)', () => {
+  it('reports only the variables needed now when nothing is set', () => {
+    const text = warnings({ VERCEL_ENV: 'production' });
+    for (const key of ['DATABASE_URL', 'KV_REST_API_URL', 'KV_REST_API_TOKEN']) expect(text).toContain(key);
+    for (const key of ['AUTH_SECRET', 'ABLY_API_KEY', 'SSLCZ_STORE_ID', 'RESEND_API_KEY', 'CRON_SECRET']) {
+      expect(text).not.toContain(key);
+    }
+  });
+
+  it('is silent when database and Redis are set and optional features are blank', () => {
+    const { DATABASE_URL, KV_REST_API_URL, KV_REST_API_TOKEN } = full;
+    expect(warnings({ DATABASE_URL, KV_REST_API_URL, KV_REST_API_TOKEN })).toBe('');
+  });
+
+  it('describes blank variables as not set', () => {
+    expect(warnings({ KV_REST_API_URL: '', KV_REST_API_TOKEN: '' })).toContain(
+      'KV_REST_API_TOKEN is not set',
+    );
+  });
+
+  it('reports an invalid optional variable without printing its value', () => {
+    const text = warnings({ ...full, CRON_SECRET: 'hunter2' });
+    expect(text).toContain('CRON_SECRET');
+    expect(text).not.toContain('hunter2');
+  });
+
+  it('lists only needed variables for an unedited copy of .env.example', () => {
     const example = Object.fromEntries(
       readFileSync(join(import.meta.dirname, '..', '.env.example'), 'utf8')
         .split(/\r?\n/)
@@ -93,42 +125,6 @@ describe('createEnv().validateAtBoot', () => {
     );
     expect(Object.keys(example)).toContain('DATABASE_URL');
     expect(Object.keys(example)).not.toContain('NEXT_PUBLIC_ENABLE_DEV_BUILD_VIEWER');
-    expect(() => {
-      createEnv(example).validateAtBoot();
-    }).not.toThrow();
-  });
-
-  it('fails on an invalid variable even outside production', () => {
-    expect(() => {
-      createEnv({ CRON_SECRET: 'short' }).validateAtBoot();
-    }).toThrow(/CRON_SECRET/);
-  });
-
-  it('fails when a group is only partly configured', () => {
-    expect(() => {
-      createEnv({ KV_REST_API_URL: full.KV_REST_API_URL }).validateAtBoot();
-    }).toThrow(/KV_REST_API_TOKEN/);
-  });
-
-  it('requires every group in Vercel production and lists all problems at once', () => {
-    let caught: unknown;
-    try {
-      createEnv({ VERCEL_ENV: 'production', DATABASE_URL: full.DATABASE_URL }).validateAtBoot();
-    } catch (error) {
-      caught = error;
-    }
-    expect(caught).toBeInstanceOf(EnvError);
-    const keys = (caught as EnvError).keys;
-    expect(keys).toContain('KV_REST_API_URL');
-    expect(keys).toContain('AUTH_SECRET');
-    expect(keys).toContain('CRON_SECRET');
-    expect(keys).not.toContain('DATABASE_URL');
-    expect(keys).not.toContain('SENTRY_DSN');
-  });
-
-  it('passes in Vercel production when everything is set', () => {
-    expect(() => {
-      createEnv({ ...full, VERCEL_ENV: 'production' }).validateAtBoot();
-    }).not.toThrow();
+    expect(createEnv(example).bootWarnings()).toHaveLength(3);
   });
 });

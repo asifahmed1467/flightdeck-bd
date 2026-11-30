@@ -14,7 +14,7 @@ let initialised = false;
 export function initServerObservability(): void {
   if (initialised) return;
   initialised = true;
-  const { SENTRY_DSN } = env.get('observability');
+  const SENTRY_DSN = env.find('observability')?.SENTRY_DSN;
   if (!SENTRY_DSN) return;
   Sentry.init({
     dsn: SENTRY_DSN,

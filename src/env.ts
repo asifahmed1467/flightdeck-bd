@@ -2,12 +2,12 @@
  * Server environment, validated with Zod. Server-only: never import from client components
  * (public values live in `src/env.public.ts`).
  *
- * Strategy (Phase 0 has no secrets, so `next build` must not need any):
+ * Strategy: a missing variable must never take the site down.
  * - Lazy, per group: `env.get('database')` validates only the variables that feature needs, the
  *   first time it is used, and throws `EnvError` naming the bad keys. No fallbacks, no fakes.
- * - At server boot (`instrumentation.ts` → `env.validateAtBoot()`, never during `next build`):
- *   any group that is partly set or has an invalid value fails immediately; on Vercel
- *   production (`VERCEL_ENV=production`) every required group must be fully set.
+ * - Optional features use `env.find(group)`, which returns `undefined` instead of throwing.
+ * - At server boot (`instrumentation.ts`) `env.bootWarnings()` only reports problems; it never throws.
+ *   Add a group to `NEEDED_NOW` when a shipped feature starts using it.
  */
 import { z } from 'zod';
 
@@ -80,8 +80,8 @@ export const ENV_GROUPS = {
 export type EnvGroup = keyof typeof ENV_GROUPS;
 export type EnvOf<G extends EnvGroup> = z.output<(typeof ENV_GROUPS)[G]>;
 
-/** Groups whose variables are all optional are never "required" at production boot. */
-const OPTIONAL_GROUPS: ReadonlySet<EnvGroup> = new Set(['observability']);
+/** Groups that shipped code depends on; reported at boot when missing. */
+const NEEDED_NOW: ReadonlySet<EnvGroup> = new Set(['database', 'redis']);
 
 export class EnvError extends Error {
   override readonly name = 'EnvError';
@@ -106,7 +106,7 @@ function check<G extends EnvGroup>(group: G, source: Source): { data?: EnvOf<G>;
   // Messages name the key and the rule, never the value.
   const issues = result.error.issues.map((issue) => {
     const key = String(issue.path[0] ?? group);
-    const problem = picked[key] === undefined ? 'is not set' : issue.message;
+    const problem = !picked[key] ? 'is not set' : issue.message;
     return { key, problem: `${key} ${problem} (${group})` };
   });
   return { issues };
@@ -143,14 +143,17 @@ export function createEnv(source: Source) {
       return data;
     },
 
-    /** Boot-time check; see the strategy at the top of this file. */
-    validateAtBoot(): void {
-      const strict = source.VERCEL_ENV === 'production';
-      const issues = (Object.keys(ENV_GROUPS) as EnvGroup[]).flatMap((group) => {
-        const mustCheck = isTouched(group, source) || (strict && !OPTIONAL_GROUPS.has(group));
-        return mustCheck ? check(group, source).issues : [];
+    /** Like `get`, for optional features: `undefined` instead of throwing. */
+    find<G extends EnvGroup>(group: G): EnvOf<G> | undefined {
+      return check(group, source).data;
+    },
+
+    /** Problems worth logging at boot, naming keys and rules only. Never throws. */
+    bootWarnings(): string[] {
+      return (Object.keys(ENV_GROUPS) as EnvGroup[]).flatMap((group) => {
+        const mustCheck = NEEDED_NOW.has(group) || isTouched(group, source);
+        return mustCheck ? check(group, source).issues.map((issue) => issue.problem) : [];
       });
-      if (issues.length > 0) throw toError(issues);
     },
   };
 }
