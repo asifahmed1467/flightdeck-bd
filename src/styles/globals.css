@@ -210,3 +210,43 @@
 @utility animate-pass-in {
   animation: pass-in 0.8s var(--ease-gentle) 1 both;
 }
+
+/* Hero flight: the plane arrives once, then bobs while clouds stream past. */
+@keyframes plane-fly {
+  from {
+    translate: 90% 12%;
+  }
+}
+@keyframes plane-bob {
+  50% {
+    translate: 0 -2.5%;
+    rotate: -0.8deg;
+  }
+}
+@keyframes cloud-pass {
+  from {
+    translate: -110% 0;
+  }
+  to {
+    translate: 110% 0;
+  }
+}
+@keyframes prop-blur {
+  50% {
+    scale: 1 0.35;
+  }
+}
+@utility animate-plane-fly {
+  animation: plane-fly 3.2s var(--ease-gentle) 1 both;
+}
+@utility animate-plane-bob {
+  animation: plane-bob 4s ease-in-out infinite;
+}
+@utility animate-cloud-pass {
+  animation: cloud-pass 24s linear infinite;
+}
+@utility animate-prop-blur {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: prop-blur 0.12s linear infinite;
+}

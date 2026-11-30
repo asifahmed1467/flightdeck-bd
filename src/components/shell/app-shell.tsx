@@ -36,7 +36,7 @@ export function AppShell({ locale, t, children }: { locale: Locale; t: Dictionar
       <main
         id="main"
         tabIndex={-1}
-        className="px-safe mx-auto w-full max-w-5xl flex-1 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] focus:outline-none md:pt-10 md:pb-12"
+        className="px-safe mx-auto w-full max-w-5xl flex-1 pt-6 pb-[calc(5.5rem+env(safe-area-inset-bottom,0px))] focus:outline-none md:pt-10 md:pb-24"
       >
         {children}
       </main>
