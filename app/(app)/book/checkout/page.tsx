@@ -1,8 +1,8 @@
 import type { Metadata } from 'next';
-import Link from 'next/link';
 
-import { PlaceholderPage } from '@/components/shell/placeholder-page';
-import { buttonClass } from '@/components/ui/button-styles';
+import { IdSchema, PnrSchema } from '@/contracts/common';
+import { CheckoutFlow } from '@/features/checkout/checkout-flow';
+import { passengersFromParams } from '@/features/search/search-model';
 import { getI18n } from '@/i18n/get-locale';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,14 +10,26 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t.checkout.title };
 }
 
-/** Passenger details and payment arrive in task 4.2. */
-export default async function CheckoutPage() {
-  const { t } = await getI18n();
+export default async function CheckoutPage({
+  searchParams,
+}: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const query = new URLSearchParams(
+    Object.entries(await searchParams).flatMap(([key, value]) =>
+      typeof value === 'string' ? [[key, value]] : [],
+    ),
+  );
+  const hold = IdSchema.safeParse(query.get('hold'));
+  const pnr = PnrSchema.safeParse(query.get('pnr'));
+
   return (
-    <PlaceholderPage t={t} copy={t.checkout}>
-      <Link href="/book" className={`${buttonClass('secondary')} self-center`}>
-        {t.checkout.back}
-      </Link>
-    </PlaceholderPage>
+    <CheckoutFlow
+      key={query.toString()}
+      holdId={hold.success ? hold.data : null}
+      pnr={pnr.success ? pnr.data : null}
+      counts={passengersFromParams(query)}
+      returnPath={`/book/checkout?${query.toString()}`}
+    />
   );
 }
