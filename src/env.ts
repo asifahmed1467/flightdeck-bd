@@ -70,6 +70,9 @@ export const ENV_GROUPS = {
   security: z.object({
     QR_SIGNING_SECRET: required(secret(32)),
     DOC_ENCRYPTION_KEY: required(base64Key32),
+  }),
+  // On its own, so scheduled jobs do not depend on the booking secrets.
+  cron: z.object({
     CRON_SECRET: required(secret(16)),
   }),
   observability: z.object({
