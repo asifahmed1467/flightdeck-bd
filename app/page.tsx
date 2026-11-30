@@ -1,4 +1,6 @@
-// Placeholder page from task 0.1. experience-engineer replaces this (copy goes through i18n).
-export default function HomePage() {
-  return <main />;
+import { redirect } from 'next/navigation';
+
+/** "/" opens the app on the Book tab (a marketing landing page comes in Phase 7). */
+export default function HomePage(): never {
+  redirect('/book');
 }
