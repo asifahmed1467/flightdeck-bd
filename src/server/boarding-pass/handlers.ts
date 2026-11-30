@@ -12,9 +12,13 @@ import { onDb } from '../db/guard';
 import { bookings } from '../db/schema';
 import { AppError } from '../errors';
 import { loadFlight } from '../search/repository';
+import type { RateLimitStore, RateRule } from '../security/rate-limit';
+import { softLimiter } from '../security/soft-limit';
 import { seatsOf } from '../seats/view';
 import { withApi } from '../with-api';
 import { signQrToken } from './qr';
+
+export const BOARDING_PASS_RATE_RULE: RateRule = { name: 'boarding-pass-user', limit: 60, windowSeconds: 60 };
 
 const BOARDING_MINUTES = 40;
 const GATE_CLOSES_MINUTES = 20;
@@ -28,15 +32,21 @@ const GROUPS = { BIZ: 'PRIORITY', POSH: 'PRIORITY', STD: '1', LITE: '2' } as con
 
 export type BoardingPassDeps = Omit<BookingSeatDeps, 'now'> & {
   qrSecret: () => string;
+  /** Optional: without it the route is not rate limited. */
+  rateLimit?: RateLimitStore;
   now?: () => Date;
 };
 
 export function createBoardingPassHandlers(input: BoardingPassDeps) {
   const deps = { ...input, now: input.now ?? (() => new Date()) };
 
+  // Fails open: a pass must load even if the limiter is unreachable.
+  const softLimit = deps.rateLimit ? softLimiter(deps.rateLimit) : undefined;
+
   return {
     get: withApi<PnrContext>(async (req, context) => {
       const user = await onDb(() => requireUser(deps.db, req, deps.now()));
+      await softLimit?.(BOARDING_PASS_RATE_RULE, user.id);
       const booking = await findOwnBooking(deps, user.id, (await context.params).pnr);
       if (booking.status !== 'CONFIRMED') throw new AppError('INVALID_STATE');
       const secret = deps.qrSecret();

@@ -8,6 +8,7 @@ import type { Database } from '../db/types';
 import { AppError } from '../errors';
 import { readJson } from '../request';
 import { clientIp, enforceRateLimit, type RateLimitStore, type RateRule } from '../security/rate-limit';
+import { softLimiter } from '../security/soft-limit';
 import { withApi } from '../with-api';
 import { hashPassword, verifyPassword } from './password';
 import {
@@ -26,6 +27,7 @@ export const RATE_RULES = {
   loginIp: { name: 'login-ip', limit: 20, windowSeconds: 60 },
   // Many Bangladeshi mobile users share an address (carrier-grade NAT), hence not lower.
   signupIp: { name: 'signup-ip', limit: 10, windowSeconds: 600 },
+  sessionIp: { name: 'session-ip', limit: 600, windowSeconds: 60 },
 } as const satisfies Record<string, RateRule>;
 
 /** Hidden form field that people leave empty and form-filling bots do not. */
@@ -53,6 +55,9 @@ function isTrapped(body: unknown): boolean {
 }
 
 export function createAuthHandlers(deps: AuthDeps) {
+  // Signing out and "who am I" keep working if the limiter is unreachable.
+  const softLimit = softLimiter(deps.rateLimit);
+
   return {
     signup: withApi(async (req) => {
       await enforceRateLimit(deps.rateLimit, RATE_RULES.signupIp, clientIp(req));
@@ -103,6 +108,7 @@ export function createAuthHandlers(deps: AuthDeps) {
     logout: withApi(async (req) => {
       const token = readSessionToken(req);
       if (token) {
+        await softLimit(RATE_RULES.sessionIp, clientIp(req));
         const db = deps.db();
         const userId = await deleteSession(db, token);
         if (userId) {
@@ -123,6 +129,7 @@ export function createAuthHandlers(deps: AuthDeps) {
     /** Never 401. Without a session cookie it does not touch the database at all. */
     me: withApi(async (req) => {
       const token = readSessionToken(req);
+      if (token) await softLimit(RATE_RULES.sessionIp, clientIp(req));
       const row = token ? await findSessionUser(deps.db(), token) : null;
       return Response.json({ user: row ? toUser(row) : null }, { headers: NO_STORE });
     }),

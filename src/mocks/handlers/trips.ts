@@ -88,7 +88,11 @@ function changePlan(booking: Booking, userId: string, input: ChangeQuoteRequest,
     return { ...p, seatNo, classCode };
   });
   const priced = passengers.flatMap((p) => (p.seatNo ? [priceFor(target, p.classCode, now)] : []));
-  const newPrice = bookingPrice(priced, passengers.length - priced.length, infantFarePoisha(BASE_POISHA.LITE));
+  const newPrice = bookingPrice(
+    priced,
+    passengers.length - priced.length,
+    infantFarePoisha(BASE_POISHA.LITE),
+  );
   const flightCancelled = booking.flight.status === 'CANCELLED';
   const terms = changeTerms({
     rules: FARE_CLASSES,
@@ -171,10 +175,7 @@ export const tripHandlers = [
         input,
         now,
       );
-      if (
-        quote.duePoisha !== input.expectedDuePoisha ||
-        quote.refundPoisha !== input.expectedRefundPoisha
-      ) {
+      if (quote.duePoisha !== input.expectedDuePoisha || quote.refundPoisha !== input.expectedRefundPoisha) {
         throw new MockError('INVALID_STATE', { reason: 'QUOTE_CHANGED' });
       }
       const { pnr } = entry.booking;

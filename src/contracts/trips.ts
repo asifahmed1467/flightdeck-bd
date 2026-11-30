@@ -87,7 +87,10 @@ export type CancelResult = z.infer<typeof CancelResultSchema>;
 export const ChangeQuoteRequestSchema = z.object({
   /** An active hold on the new flight, with one seat per seated passenger. */
   holdId: IdSchema,
-  seats: z.array(z.object({ passengerId: IdSchema, seatNo: SeatNoSchema })).min(1).max(18),
+  seats: z
+    .array(z.object({ passengerId: IdSchema, seatNo: SeatNoSchema }))
+    .min(1)
+    .max(18),
 });
 export type ChangeQuoteRequest = z.input<typeof ChangeQuoteRequestSchema>;
 

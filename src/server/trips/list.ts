@@ -35,7 +35,11 @@ export async function listTrips(
   const trips = found.map((booking) => {
     const change = pending.find((c) => c.bookingId === booking.id);
     const pendingChange = change
-      ? { flightId: change.toFlightId, duePoisha: change.duePoisha, createdAt: change.createdAt.toISOString() }
+      ? {
+          flightId: change.toFlightId,
+          duePoisha: change.duePoisha,
+          createdAt: change.createdAt.toISOString(),
+        }
       : null;
     const owed = refunds.filter((r) => r.bookingId === booking.id).map(toRefund);
     return tripOf(booking, rules, { refunds: owed, pendingChange }, now);

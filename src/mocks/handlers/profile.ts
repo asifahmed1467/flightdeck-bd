@@ -30,7 +30,10 @@ export const profileHandlers = [
     '*/api/profile',
     mock(async ({ request }) => {
       const account = requireUser();
-      const { preferences, nameEn, nameBn, phone, locale } = await readBody(request, UpdateProfileRequestSchema);
+      const { preferences, nameEn, nameBn, phone, locale } = await readBody(
+        request,
+        UpdateProfileRequestSchema,
+      );
       const { user } = account;
       account.user = {
         ...user,

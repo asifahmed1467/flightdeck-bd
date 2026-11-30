@@ -41,6 +41,8 @@ import { guarded, type HoldStore } from './store';
 import { type ExpireBookings, sweepExpiredHolds } from './sweep';
 
 export const HOLD_RATE_RULE: RateRule = { name: 'holds-user', limit: 20, windowSeconds: 60 };
+export const HOLD_LIST_RATE_RULE: RateRule = { name: 'holds-list-user', limit: 120, windowSeconds: 60 };
+export const HOLD_RELEASE_RATE_RULE: RateRule = { name: 'holds-release-user', limit: 40, windowSeconds: 60 };
 
 /** How long an unfinished request blocks a retry with the same key (if the function dies). */
 const PENDING_SECONDS = 30;
@@ -205,6 +207,7 @@ export function createHoldHandlers(deps: HoldDeps) {
 
     list: withApi(async (req) => {
       const user = await userFor(req);
+      await enforceRateLimit(deps.rateLimit, HOLD_LIST_RATE_RULE, user.id);
       const ids = await userHoldIds(store, user.id);
       const records = await Promise.all(ids.map((id) => findRecord(store, id)));
       const holds = records
@@ -218,6 +221,7 @@ export function createHoldHandlers(deps: HoldDeps) {
     /** Idempotent: unknown, expired and other people's holds all answer 204 and change nothing. */
     release: withApi<HoldContext>(async (req, context) => {
       const user = await userFor(req);
+      await enforceRateLimit(deps.rateLimit, HOLD_RELEASE_RATE_RULE, user.id);
       const id = IdSchema.safeParse((await context.params).holdId);
       const record = id.success ? await findRecord(store, id.data) : null;
       if (record && record.userId === user.id) {
