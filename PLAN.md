@@ -14,7 +14,15 @@ The recommended approach is also a better business model:
 2. **Demo it as "Nokshi Air"**, an original brand named after *nokshi kantha*, the embroidered quilt of Bengal. The seat fabric, boarding pass and loading screens use original nokshi stitch patterns. It feels deeply Bangladeshi and belongs to you.
 3. **Sell it** to Biman, US-Bangla, Novoair, Air Astra or large travel agencies. Swap `brand.ts` and the livery texture, and the product becomes theirs in a day. Each of these carriers is a potential buyer.
 
-Fleet realism (public data, Nov 2026): domestic Bangladesh flying uses mainly **Dash 8-400 (Q400) turboprops**, **ATR 72-600s** and **Boeing 737-800s**. Biman flies 5 Dash 8-400s and 4 737-800s. We model two original, unbranded 3D aircraft: a **"Q-Turbo 78"** (2-2 turboprop) and a **"Jet 189"** (3-3 narrowbody, with a business cabin). Do not use any airline's copyrighted 3D model files.
+Fleet realism (public data, Nov 2026): domestic Bangladesh flying uses mainly **Dash 8-400 (Q400) turboprops**, **ATR 72-600s** and **Boeing 737-800s**. Biman flies 5 Dash 8-400s and 4 737-800s. We model three generic, unbranded 3D aircraft types (no airline logos, names or real liveries):
+
+| Code | Class of aircraft | Cabin |
+|---|---|---|
+| **TP-78** | Dash 8-400-class turboprop | 2-2, all economy |
+| **TP-72** | ATR 72-600-class turboprop | 2-2, all economy |
+| **JET-189** | 737-800-class narrowbody | 3-3, with a 2-row business cabin |
+
+Seat capacity is always computed from the layout, never hard-coded; type codes are names, not seat counts. Each aircraft takes a **livery** (texture + primary and secondary colours) from `src/config/liveries/`. The product ships three original nokshi-style demo liveries; real airline liveries may only be added with written permission from that airline. Do not use any airline's copyrighted 3D model files.
 
 > **Note:** Taking real bookings for a real airline also requires that airline's inventory API or GDS/NDC access, a payment merchant account (trade licence, bank account) and CAAB compliance. Until a carrier signs, the product runs with **its own demo inventory** (fully working, but with simulated flights).
 
@@ -38,7 +46,7 @@ Other booking sites show a grey grid. Nokshi Air shows **the real plane, a seat 
 
 ### Domestic network (seed data)
 DAC Dhaka · CGP Chattogram · CXB Cox's Bazar · ZYL Sylhet · JSR Jashore · RJH Rajshahi · SPD Saidpur · BZL Barishal
-Trunk routes (Jet 189): DAC–CGP, DAC–CXB. All others: Q-Turbo 78.
+Trunk routes (JET-189): DAC–CGP, DAC–CXB. All others: TP-78 or TP-72.
 
 ### Cabin classes (all prices in BDT; sample fares, set by admin)
 | Class | Where | Includes | Sample DAC–CXB |
@@ -46,7 +54,7 @@ Trunk routes (Jet 189): DAC–CGP, DAC–CXB. All others: Q-Turbo 78.
 | **Economy Lite** | rear rows | 7 kg cabin bag only, no change | ৳4,999 |
 | **Economy Standard** | middle | 20 kg checked bag, change with a fee | ৳6,499 |
 | **Economy Posh** | front economy | 34" pitch, 30 kg, priority boarding, free change, snack box | ৳8,999 |
-| **Business** | Jet 189 rows 1–2 (2-2) | 40 kg, lounge, flat fee change, meal | ৳15,999 |
+| **Business** | JET-189 rows 1–2 (2-2) | 40 kg, lounge, flat fee change, meal | ৳15,999 |
 
 Dynamic pricing: base fare × demand multiplier (load factor, days-to-departure, Eid or holiday calendar). Taxes are shown separately (domestic travel tax, airport fees as line items, configured in the admin panel, never hard-coded).
 
@@ -58,7 +66,7 @@ Dynamic pricing: base fare × demand multiplier (load factor, days-to-departure,
 2. **Fuselage fly-through seat selection.** Tap "Choose seat": the camera flies into the aircraft, the roof peels away (cutaway shader), and the cabin appears seat by seat with a stagger animation. Seats are colour-coded by class; taken seats are dimmed; seats other passengers are holding right now pulse (real time).
 3. **Seat Score™ (0–100).** Every seat gets a score with reasons:
    - view (wing or propeller blocking the view, window alignment),
-   - noise (propeller plane of rotation on the Q400 is loud; rear of the jet near the engines),
+   - noise (the propeller rows on TP-78 and TP-72 are loud; on JET-189, the wing and engine rows and the rear),
    - legroom (exit row, bulkhead, Posh pitch),
    - comfort (near the lavatory or galley, recline limited),
    - **sun side**, computed from the flight's bearing and departure time ("Morning sun on the left side on DAC→CXB"),
