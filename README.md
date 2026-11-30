@@ -2,6 +2,8 @@
 
 A flight booking web app for Bangladesh domestic routes, built around choosing a seat you can preview. It uses a demo brand and its own demo inventory; it is not affiliated with any airline.
 
+**Live demo:** https://aeroplane-five.vercel.app
+
 ## Features
 
 - Search eight airports with a 30-day fare calendar, in English and Bangla, with prices in ৳
