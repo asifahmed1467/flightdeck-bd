@@ -63,3 +63,14 @@ afterAll(() => server.close());
 ```
 
 Node needs absolute URLs: `fetch('http://localhost/api/...')`.
+
+## Real auth API (task 1.3)
+
+Same contract at `/api/auth/*`. In addition:
+
+- Signup bot trap: include a visually hidden, `tabIndex={-1}`, `autoComplete="off"` input named
+  `website`, hidden from screen readers, and send its value in the signup JSON. Leave it empty:
+  a filled value returns `FORBIDDEN`.
+- Mutations must be same-origin `fetch` calls (the browser sends `Origin` itself).
+- `RATE_LIMITED` carries `details.retryAfterSeconds`. A missing or unreachable database or Redis
+  returns `UPSTREAM_UNAVAILABLE` (503): render the error state.

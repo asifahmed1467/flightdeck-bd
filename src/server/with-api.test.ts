@@ -18,7 +18,10 @@ async function body(res: Response): Promise<Envelope> {
 }
 
 const req = (headers: Record<string, string> = {}) =>
-  new Request('https://nokshi.test/api/x', { method: 'POST', headers });
+  new Request('https://nokshi.test/api/x', {
+    method: 'POST',
+    headers: { origin: 'https://nokshi.test', ...headers },
+  });
 
 describe('withApi', () => {
   beforeEach(() => {

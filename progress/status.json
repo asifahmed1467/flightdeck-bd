@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 27,
+    "percent": 36,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T09:12:34.991Z"
+    "updatedAt": "2026-11-30T09:15:47.387Z"
   },
   "agents": {
     "platform": {
@@ -11,14 +11,14 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "working",
-      "step": "test Schema (17 tables), migration 0000, seed proven on PGlite; real DB untouched"
+      "step": "test Auth routes tested on PGlite; lint, 209 tests, build pass"
     },
     "experience": {
       "name": "experience-engineer",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "working",
-      "step": "read Reviewed committed liveries and 3D logic; building the cinematic hero"
+      "step": "test 2D seat map core: 12 jsdom tests pass (TP-78 row 20, 78/72/182, no jet code shown)"
     }
   },
   "phases": [
@@ -113,11 +113,17 @@
           "id": "1.3",
           "owner": "platform",
           "title": "Auth: Argon2id, sessions, rate limit",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "src/server/auth/handlers.ts",
+            "src/server/auth/session.ts",
+            "src/server/security/csrf.ts",
+            "src/server/security/rate-limit.ts",
+            "app/api/auth/signup/route.ts"
+          ],
+          "note": "Auth done and tested without real services; needs db:migrate on Neon to run live",
+          "updatedAt": "2026-11-30T09:15:47.387Z"
         },
         {
           "id": "1.4",
@@ -164,11 +170,15 @@
           "id": "1.7",
           "owner": "experience",
           "title": "2D seat map core + short-row and capacity tests",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "src/features/seat-experience/seat-map-2d.tsx",
+            "src/features/seat-experience/grid-model.ts",
+            "src/features/seat-experience/seat-map-2d.test.tsx"
+          ],
+          "note": "ARIA grid, EN/BN labels, class pattern+icon, controlled selection; 12 tests green",
+          "updatedAt": "2026-11-30T09:14:59.334Z"
         }
       ]
     },
@@ -334,6 +344,12 @@
       "t": "2026-11-30T09:08:14.163Z",
       "from": "platform",
       "text": "experience: add public/mockServiceWorker.js and a mock provider (see src/mocks/README.md)",
+      "state": "open"
+    },
+    {
+      "t": "2026-11-30T09:15:47.387Z",
+      "from": "platform",
+      "text": "experience: send hidden honeypot field 'website' with signup (src/mocks/README.md, Real auth API)",
       "state": "open"
     }
   ],
@@ -997,6 +1013,24 @@
       "agent": "platform",
       "kind": "test",
       "text": "Schema (17 tables), migration 0000, seed proven on PGlite; real DB untouched"
+    },
+    {
+      "t": "2026-11-30T09:12:53.330Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "Auth service, CSRF, rate limit, routes"
+    },
+    {
+      "t": "2026-11-30T09:14:59.334Z",
+      "agent": "experience",
+      "kind": "test",
+      "text": "2D seat map core: 12 jsdom tests pass (TP-78 row 20, 78/72/182, no jet code shown)"
+    },
+    {
+      "t": "2026-11-30T09:15:47.387Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "Auth routes tested on PGlite; lint, 209 tests, build pass"
     }
   ]
 }

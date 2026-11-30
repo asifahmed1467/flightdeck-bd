@@ -2,6 +2,7 @@ import { type ErrorEnvelope, REQUEST_ID_HEADER } from '@/contracts/errors';
 
 import { type Locale, toAppError } from './errors';
 import { captureException } from './observability';
+import { assertSameOrigin } from './security/csrf';
 
 export { REQUEST_ID_HEADER, type ErrorEnvelope };
 
@@ -51,12 +52,15 @@ function withRequestId(res: Response, requestId: string): Response {
  * Wraps a route handler: assigns a request id, and turns anything thrown into the
  * `{ error: { code, message, requestId } }` envelope. Stack traces and internal messages
  * never reach the client; 5xx errors are logged and sent to Sentry with the request id.
+ * State-changing requests must be same-origin; only server-to-server webhooks and bearer-token
+ * crons may pass `{ csrf: false }`.
  */
-export function withApi<Ctx = unknown>(handler: Handler<Ctx>) {
+export function withApi<Ctx = unknown>(handler: Handler<Ctx>, { csrf = true } = {}) {
   return async (req: Request, ctx: Ctx): Promise<Response> => {
     const requestId = requestIdFor(req);
     const locale = localeFor(req);
     try {
+      if (csrf) assertSameOrigin(req);
       return withRequestId(await handler(req, ctx, { requestId, locale }), requestId);
     } catch (thrown) {
       const error = toAppError(thrown);

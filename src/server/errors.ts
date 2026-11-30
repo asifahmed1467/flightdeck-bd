@@ -3,6 +3,8 @@ import { ZodError } from 'zod';
 import { ERROR_CODES as CONTRACT_ERROR_CODES, type ErrorCode } from '@/contracts/errors';
 import { ERROR_DEFINITIONS, toValidationIssues, type Locale } from '@/lib/error-definitions';
 
+import { EnvError } from '../env';
+
 export { ERROR_DEFINITIONS, type Locale };
 
 export type { ErrorCode };
@@ -50,5 +52,7 @@ export function toAppError(error: unknown): AppError {
     const issues = toValidationIssues(error);
     return new AppError('VALIDATION', { details: { issues }, cause: error });
   }
+  // A feature whose credentials are not configured is unavailable, not broken.
+  if (error instanceof EnvError) return new AppError('UPSTREAM_UNAVAILABLE', { cause: error });
   return new AppError('INTERNAL', { cause: error });
 }
