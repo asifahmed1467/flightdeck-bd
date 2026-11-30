@@ -1,12 +1,14 @@
 'use client';
 
-import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useFrame, useThree } from '@react-three/fiber';
+import { useEffect, useMemo, useRef } from 'react';
 import { DoubleSide, type Group, type Mesh } from 'three';
 
 import type { Livery } from '@/config/liveries';
 
-import { liveryTexture } from '../livery-texture';
+import { liveryTexture, liveryTextureLoaded } from '../livery-texture';
+
+import { AircraftTitles } from './aircraft-titles';
 
 import { FUSELAGE_RADIUS as R, finGeometry, panelGeometry, shapeSpecs, type AircraftShape } from './geometry';
 
@@ -59,6 +61,14 @@ export function ProceduralAircraft({
     return { wing, stab, fin: finGeometry() };
   }, [spec]);
 
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    const { fuselage, tail } = livery.texture;
+    void Promise.all([liveryTextureLoaded(fuselage), liveryTextureLoaded(tail)]).then(() => {
+      invalidate();
+    });
+  }, [livery, invalidate]);
+
   const fuselageMap = liveryTexture(livery.texture.fuselage);
   const tailMap = liveryTexture(livery.texture.tail);
   const wingTipX = spec.wing.planform[1]?.[0] ?? 4;
@@ -73,6 +83,8 @@ export function ProceduralAircraft({
         <cylinderGeometry args={[R, R, L, segments, 1, true]} />
         <Material map={fuselageMap} roughness={0.3} metalness={0.25} />
       </mesh>
+
+      <AircraftTitles radius={R} cabinLength={L} colour={livery.primary} />
 
       {/* Nose cone and cockpit glazing. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -L / 2]} scale={[1, 2.1, 0.96]}>
