@@ -1,0 +1,21 @@
+# Generated
+.next/
+out/
+build/
+coverage/
+playwright-report/
+test-results/
+drizzle/meta/
+pnpm-lock.yaml
+next-env.d.ts
+
+# Starter kit and agent tooling (never reformat)
+CLAUDE.md
+PLAN.md
+README.md
+KICKOFF_PROMPT.md
+.claude/
+monitor/
+progress/
+docs/
+scripts/progress.mjs

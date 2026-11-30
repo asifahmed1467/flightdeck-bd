@@ -1,0 +1,7 @@
+# Agent tooling and starter kit: never deployed.
+monitor/
+progress/
+docs/
+.claude/
+KICKOFF_PROMPT.md
+scripts/progress.mjs
