@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
-import { PlaceholderPage } from '@/components/shell/placeholder-page';
+import { PageHeader } from '@/components/shell/page-header';
+import { RouteMap } from '@/features/routes/route-map';
 import { getI18n } from '@/i18n/get-locale';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,5 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function RoutesPage() {
   const { t } = await getI18n();
-  return <PlaceholderPage t={t} copy={t.pages.routes} />;
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t.pages.routes.title} intro={t.pages.routes.intro} />
+      <RouteMap />
+    </div>
+  );
 }
