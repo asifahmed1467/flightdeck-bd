@@ -14,3 +14,22 @@ export async function readJson(req: Request): Promise<unknown> {
     throw invalid();
   }
 }
+
+/** Reads a small `application/x-www-form-urlencoded` body. Multipart forms are accepted too. */
+export async function readForm(req: Request): Promise<Record<string, string>> {
+  const invalid = () =>
+    new AppError('VALIDATION', { details: { issues: [{ path: '', code: 'invalid_type' }] } });
+  let entries: [string, unknown][];
+  if (req.headers.get('content-type')?.startsWith('multipart/form-data')) {
+    const form = await req.formData().catch(() => null);
+    if (!form) throw invalid();
+    entries = [...form];
+  } else {
+    const text = await req.text();
+    if (text.length > MAX_BODY_CHARS) throw invalid();
+    entries = [...new URLSearchParams(text)];
+  }
+  return Object.fromEntries(
+    entries.flatMap(([key, value]) => (typeof value === 'string' ? [[key, value]] : [])),
+  );
+}

@@ -169,11 +169,13 @@ export async function createBooking(
         .returning();
       if (!row) throw new Error('Booking was not inserted');
       await tx.insert(passengers).values(travellers.map((t) => ({ ...t, bookingId: row.id })));
-      await tx.insert(seatAssignments).values(
-        travellers.flatMap((t) =>
-          t.seatNo ? [{ flightId, seatNo: t.seatNo, bookingId: row.id, passengerId: t.id }] : [],
-        ),
-      );
+      await tx
+        .insert(seatAssignments)
+        .values(
+          travellers.flatMap((t) =>
+            t.seatNo ? [{ flightId, seatNo: t.seatNo, bookingId: row.id, passengerId: t.id }] : [],
+          ),
+        );
       await audit(tx, {
         actor: `user:${userId}`,
         action: 'booking.created',

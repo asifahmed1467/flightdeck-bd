@@ -75,6 +75,13 @@ export const ENV_GROUPS = {
   cron: z.object({
     CRON_SECRET: required(secret(16)),
   }),
+  // Our own public address. The VERCEL_* values are set by the platform.
+  app: z.object({
+    APP_URL: optional(z.url({ protocol: /^https?$/, error: 'must be an http(s):// URL' })),
+    VERCEL_ENV: optional(z.string()),
+    VERCEL_URL: optional(z.string()),
+    VERCEL_PROJECT_PRODUCTION_URL: optional(z.string()),
+  }),
   observability: z.object({
     SENTRY_DSN: optional(httpsUrl),
   }),
