@@ -3,6 +3,7 @@
  * the same keys (enforced by the `Dictionary` type and dictionaries.test.ts).
  * Placeholders use `{name}` and are filled by `format()`.
  */
+import { landing, privacy } from './en/marketing';
 import { errorCopy } from './error-copy';
 import { featureError, offlinePage } from './en/pwa';
 import { failures, search } from './en/search';
@@ -214,6 +215,8 @@ export const en = {
   pass,
   offlinePage,
   featureError,
+  landing,
+  privacy,
   states: {
     loading: 'Loading…',
     error: errorCopy.en.error,

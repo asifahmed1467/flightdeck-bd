@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 91,
+    "percent": 96,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T10:21:50.632Z"
+    "updatedAt": "2026-11-30T10:24:49.862Z"
   },
   "agents": {
     "platform": {
@@ -18,7 +18,7 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "done",
-      "step": "note PWA, offline passes, per-feature boundaries and bundle trim built (untested)"
+      "step": "note Landing at /, privacy draft, SEO, sitemap, robots, OG images built (untested)"
     }
   },
   "phases": [
@@ -363,11 +363,11 @@
           "id": "7.2",
           "owner": "experience",
           "title": "Landing page, OG images",
-          "state": "todo",
-          "percent": 0,
+          "state": "done",
+          "percent": 100,
           "files": [],
           "note": "",
-          "updatedAt": null
+          "updatedAt": "2026-11-30T10:24:49.862Z"
         }
       ]
     }
@@ -1322,6 +1322,18 @@
       "agent": "experience",
       "kind": "note",
       "text": "PWA, offline passes, per-feature boundaries and bundle trim built (untested)"
+    },
+    {
+      "t": "2026-11-30T10:21:51.369Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "Landing, privacy, SEO and OG images"
+    },
+    {
+      "t": "2026-11-30T10:24:49.862Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "Landing at /, privacy draft, SEO, sitemap, robots, OG images built (untested)"
     }
   ]
 }

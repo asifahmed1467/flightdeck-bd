@@ -1,5 +1,6 @@
 import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { Metadata } from 'next';
+import Link from 'next/link';
 
 import { PageHeader } from '@/components/shell/page-header';
 import { AccountPanel } from '@/features/auth/account-panel';
@@ -22,6 +23,12 @@ export default async function ProfilePage() {
       <FeatureBoundary>
         <ProfileSettings />
       </FeatureBoundary>
+      <Link
+        href="/privacy"
+        className="inline-flex min-h-11 items-center self-start font-semibold text-primary underline"
+      >
+        {t.landing.privacy}
+      </Link>
     </div>
   );
 }

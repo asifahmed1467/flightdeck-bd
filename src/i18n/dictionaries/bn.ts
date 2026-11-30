@@ -1,3 +1,4 @@
+import { landing, privacy } from './bn/marketing';
 import { errorCopy } from './error-copy';
 import { featureError, offlinePage } from './bn/pwa';
 import type { Dictionary } from '../dictionary';
@@ -214,6 +215,8 @@ export const bn: Dictionary = {
   pass,
   offlinePage,
   featureError,
+  landing,
+  privacy,
   states: {
     loading: 'লোড হচ্ছে…',
     error: errorCopy.bn.error,
