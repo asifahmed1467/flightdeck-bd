@@ -8,10 +8,8 @@ import {
   PaymentStatusQuerySchema,
   PaymentStatusResponseSchema,
 } from '@/contracts/payment';
-import { dhakaParts } from '@/lib/time';
 
-import { departureOf, flightSeats, gateOf, hash } from '../data/flights';
-import { mockSeatScore } from '../data/seat-score';
+import { departureOf, flightSeats, seatScorer, gateOf, hash } from '../data/flights';
 import { persist, publishSeatEvent, state } from '../db';
 import { json, mock, MockError, readBody, readIdempotencyKey, readQuery } from '../http';
 import { requireBooking, seatsOfBooking } from './bookings';
@@ -86,6 +84,7 @@ export const paymentHandlers = [
       const dep = departureOf(flight);
       const before = (minutes: number) => new Date(dep.getTime() - minutes * 60_000).toISOString();
       const seats = flightSeats(flight);
+      const score = seatScorer(flight);
       return json(BoardingPassResponseSchema, {
         pnr: booking.pnr,
         flight: {
@@ -104,7 +103,7 @@ export const paymentHandlers = [
             classCode: p.classCode,
             sequence: 1 + (hash(`${booking.pnr}${i}`) % 60),
             boardingGroup: GROUPS[p.classCode],
-            seatScore: seat ? mockSeatScore(seat, dhakaParts(dep).hour, flight.route.landmarks) : null,
+            seatScore: seat ? score(seat) : null,
             firstFlight: false,
             // Shaped like the real token, but unsigned.
             qrToken: `${btoa(`mock:${booking.pnr}:${i}`).replace(/=+$/, '')}.${'m'.repeat(43)}`,

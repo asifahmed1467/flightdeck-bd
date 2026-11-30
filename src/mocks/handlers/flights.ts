@@ -15,7 +15,6 @@ import {
   SearchResponseSchema,
 } from '@/contracts/search';
 import { SeatMapResponseSchema, type Seat, type SeatStatus } from '@/contracts/seat-map';
-import { dhakaParts } from '@/lib/time';
 
 import { FARE_CLASSES, HOLIDAYS, SAMPLE_FEES } from '@/config/fares';
 import { fareCalendar, searchFlights } from '@/config/search-results';
@@ -31,10 +30,10 @@ import {
   flightSummary,
   inSchedule,
   presetStatus,
+  seatScorer,
   type MockFlight,
 } from '../data/flights';
 import { AIRPORTS, ROUTES } from '@/config/network';
-import { mockSeatScore } from '../data/seat-score';
 import { bookedSeats, heldSeats, state } from '../db';
 import { json, mock, MockError, readQuery } from '../http';
 
@@ -61,7 +60,7 @@ export function seatMap(flight: MockFlight, now: Date): Seat[] {
   );
   const held = new Set(heldSeats(flight.id, userId));
   const booked = new Set(bookedSeats(flight.id));
-  const hour = dhakaParts(departureOf(flight)).hour;
+  const score = seatScorer(flight);
   // One price per class, computed once for the whole cabin.
   const { fares } = flightSummary(flight, now, new Set());
   const prices = new Map(fares.map((f) => [f.classCode, f.adult.totalPoisha]));
@@ -81,7 +80,7 @@ export function seatMap(flight: MockFlight, now: Date): Seat[] {
       side: seat.side,
       features: seat.features,
       status,
-      score: mockSeatScore(seat, hour, flight.route.landmarks),
+      score: score(seat),
       pricePoisha: prices.get(seat.classCode) ?? 0,
     };
   });

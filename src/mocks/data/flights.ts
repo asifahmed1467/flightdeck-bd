@@ -3,7 +3,7 @@ import { aircraftOfType, getAircraftType, layoutSeats, type LayoutSeat } from '@
 import { CABIN_CLASSES, type CabinClass } from '@/contracts/common';
 import type { Aircraft, FlightDetail, FlightSummary, Route } from '@/contracts/flight';
 import { BASE_POISHA, HOLIDAYS, SAMPLE_FEES } from '@/config/fares';
-import { ROUTES } from '@/config/network';
+import { AIRPORTS, ROUTES } from '@/config/network';
 import { buildFlightSummary, type FlightRecord } from '@/config/search-results';
 import {
   addDays,
@@ -14,11 +14,30 @@ import {
   SCHEDULE_DAYS,
   timesFor,
 } from '@/config/schedule';
+import { createSeatScorer, midpointOf } from '@/config/seat-score';
 import { dhakaDateKey, dhakaDayStartUtc } from '@/lib/time';
 
 export { addDays, gateOf, hash };
 
 export type MockFlight = { id: string; route: Route; date: string; slot: number };
+
+/** The same Seat Score engine the server uses. */
+export function seatScorer(flight: MockFlight) {
+  const { origin, destination, bearingDeg, blockMinutes, landmarks, aircraftTypeCode } = flight.route;
+  const at = (iata: string) => {
+    const airport = AIRPORTS.find((a) => a.iata === iata);
+    if (!airport) throw new RangeError(`Unknown airport ${iata}`);
+    return airport;
+  };
+  return createSeatScorer({
+    layout: getAircraftType(aircraftTypeCode).layout,
+    bearingDeg,
+    depAt: departureOf(flight),
+    blockMinutes,
+    midpoint: midpointOf(at(origin.iata), at(destination.iata)),
+    landmarks,
+  });
+}
 
 export function inSchedule(date: string, now: Date): boolean {
   const today = dhakaDateKey(now);
