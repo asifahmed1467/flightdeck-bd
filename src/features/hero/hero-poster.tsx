@@ -1,4 +1,5 @@
 import { getLivery, type LiveryId } from '@/config/liveries';
+import { brand } from '@/config/brand';
 import { skyPalettes, type SkyPhase } from '@/features/three/sky';
 
 /** Fixed star field (percent positions) so server and client render the same. */
@@ -138,6 +139,9 @@ export function HeroPoster({ phase, liveryId }: { phase: SkyPhase; liveryId: Liv
         <rect x={122} y={66} width={62} height={20} rx={10} fill={livery.engine} />
         <ellipse cx={120} cy={76} rx={3} ry={38} fill={livery.window} opacity={0.25} />
         <circle cx={122} cy={76} r={6} fill={livery.secondary} />
+        <text x={222} y={74.5} fontSize={9} fontWeight={800} textAnchor="middle" fill={livery.primary}>
+          {brand.name.en.toUpperCase()}
+        </text>
         {sky.navLights ? <circle cx={346} cy={19} r={2.5} fill="#ff3b3b" /> : null}
       </svg>
     </div>

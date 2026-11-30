@@ -216,6 +216,9 @@ function Silhouette({ liveryId }: { liveryId: LiveryId }) {
       <path d="M50 96 H285" stroke={livery.primary} strokeWidth={7} />
       <path d="M50 89 H285" stroke={livery.secondary} strokeWidth={3} strokeDasharray="8 5" />
       <path d="M60 80 H240" stroke={livery.window} strokeWidth={5} strokeDasharray="4 7" />
+      <text x={170} y={77} fontSize={8} fontWeight={800} textAnchor="middle" fill={livery.primary}>
+        {brand.name.en.toUpperCase()}
+      </text>
       <path d="M135 92 L190 92 L215 130 L185 130Z" fill={livery.engine} />
     </svg>
   );
