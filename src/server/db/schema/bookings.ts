@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import { check, date, index, integer, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 
 import type { PriceLine } from '../../../contracts/flight';
+import type { Refund, RefundReason } from '../../../contracts/trips';
 import { users } from './auth';
 import { createdAt, instant, poisha } from './columns';
 import {
@@ -69,6 +70,8 @@ export const passengers = pgTable(
      */
     seatNo: text('seat_no'),
     classCode: cabinClassEnum('class_code').notNull().default('LITE'),
+    /** This passenger's share of the total, for partial refunds. */
+    farePoisha: poisha('fare_poisha'),
     /** Order in the booking request. */
     position: integer('position').notNull().default(0),
   },
@@ -113,6 +116,57 @@ export const payments = pgTable(
   (t) => [
     index('payments_booking_idx').on(t.bookingId),
     check('payments_amount_nonnegative', sql`${t.amountPoisha} >= 0`),
+  ],
+);
+
+/** Money owed back to the customer. Paid out by staff; nothing is refunded automatically. */
+export const refundRequests = pgTable(
+  'refund_requests',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    bookingId: uuid('booking_id')
+      .notNull()
+      .references(() => bookings.id),
+    /** The payment to refund against, when known. */
+    paymentId: uuid('payment_id').references(() => payments.id),
+    amountPoisha: poisha('amount_poisha').notNull(),
+    status: text('status').$type<Refund['status']>().notNull().default('MANUAL_REVIEW'),
+    reason: text('reason').$type<RefundReason>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('refund_requests_booking_idx').on(t.bookingId),
+    index('refund_requests_status_idx').on(t.status, t.createdAt),
+    check('refund_requests_amount_positive', sql`${t.amountPoisha} > 0`),
+    check('refund_requests_status_known', sql`${t.status} in ('MANUAL_REVIEW', 'COMPLETED', 'REJECTED')`),
+  ],
+);
+
+/** Flight changes: applied at once, or waiting for staff when money is due. */
+export const bookingChanges = pgTable(
+  'booking_changes',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    bookingId: bookingRef(),
+    /** The hold on the new seats; also makes the request idempotent. */
+    holdId: uuid('hold_id').notNull().unique(),
+    fromFlightId: uuid('from_flight_id')
+      .notNull()
+      .references(() => flights.id),
+    toFlightId: uuid('to_flight_id')
+      .notNull()
+      .references(() => flights.id),
+    seats: jsonb('seats').$type<{ passengerId: string; seatNo: string }[]>().notNull(),
+    feePoisha: poisha('fee_poisha').notNull(),
+    duePoisha: poisha('due_poisha').notNull(),
+    refundPoisha: poisha('refund_poisha').notNull(),
+    status: text('status').$type<'APPLIED' | 'MANUAL_REVIEW' | 'SUPERSEDED'>().notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index('booking_changes_booking_idx').on(t.bookingId),
+    index('booking_changes_status_idx').on(t.status, t.createdAt),
+    check('booking_changes_status_known', sql`${t.status} in ('APPLIED', 'MANUAL_REVIEW', 'SUPERSEDED')`),
   ],
 );
 

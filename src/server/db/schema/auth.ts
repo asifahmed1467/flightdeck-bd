@@ -1,8 +1,8 @@
 import { sql } from 'drizzle-orm';
-import { check, index, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
+import { check, date, index, jsonb, pgTable, text, uuid } from 'drizzle-orm/pg-core';
 
 import { createdAt, instant } from './columns';
-import { localeEnum } from './enums';
+import { docTypeEnum, localeEnum, passengerTypeEnum } from './enums';
 
 export const users = pgTable(
   'users',
@@ -34,4 +34,24 @@ export const sessions = pgTable(
     expiresAt: instant('expires_at').notNull(),
   },
   (t) => [index('sessions_user_idx').on(t.userId), index('sessions_expires_idx').on(t.expiresAt)],
+);
+
+/** Travellers a user keeps for quicker booking. */
+export const savedPassengers = pgTable(
+  'saved_passengers',
+  {
+    id: uuid('id').primaryKey().defaultRandom(),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    fullName: text('full_name').notNull(),
+    type: passengerTypeEnum('type').notNull(),
+    dob: date('dob'),
+    docType: docTypeEnum('doc_type'),
+    /** AES-256-GCM ciphertext bound to this row's id; the plain number is never stored. */
+    docNoEncrypted: text('doc_no_encrypted'),
+    createdAt: createdAt(),
+    updatedAt: instant('updated_at').notNull().defaultNow(),
+  },
+  (t) => [index('saved_passengers_user_idx').on(t.userId, t.createdAt)],
 );

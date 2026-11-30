@@ -22,6 +22,13 @@
       "when": 1796032122307,
       "tag": "0002_careless_komodo",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796033201015,
+      "tag": "0003_lowly_raza",
+      "breakpoints": true
     }
   ]
 }
