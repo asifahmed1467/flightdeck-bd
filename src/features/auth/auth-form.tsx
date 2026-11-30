@@ -25,6 +25,7 @@ import {
   type FieldName,
 } from './validate';
 import { displayName } from './display-name';
+import { takeReturnPath } from './return-path';
 
 /** How long the success state stays before the Book tab opens. */
 const SUCCESS_MS = 900;
@@ -62,7 +63,7 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
   useEffect(() => {
     if (!user) return;
     const timer = setTimeout(() => {
-      router.replace('/book');
+      router.replace(takeReturnPath() ?? '/book');
     }, SUCCESS_MS);
     return () => {
       clearTimeout(timer);

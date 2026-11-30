@@ -42,7 +42,8 @@ export const statusStyles: Record<DisplayStatus, string> = {
   blocked: 'border-dotted bg-surface-sunken text-ink-muted',
 };
 
-const paths: Record<CabinClass | Exclude<DisplayStatus, 'available'>, string> = {
+/** 16x16 stroke paths, shared with the 3D seat textures. */
+export const iconPaths: Record<CabinClass | Exclude<DisplayStatus, 'available'>, string> = {
   BIZ: 'M8 2l1.8 3.8 4.2.5-3.1 2.9.8 4.1L8 11.2 4.3 13.3l.8-4.1L2 6.3l4.2-.5Z',
   POSH: 'M8 2l6 6-6 6-6-6Z',
   STD: 'M8 3a5 5 0 1 1 0 10a5 5 0 0 1 0-10Z',
@@ -71,7 +72,7 @@ export function SeatIcon({ classCode, status }: { classCode: CabinClass; status:
       strokeLinecap="round"
       strokeLinejoin="round"
     >
-      <path d={paths[icon]} />
+      <path d={iconPaths[icon]} />
     </svg>
   );
 }
