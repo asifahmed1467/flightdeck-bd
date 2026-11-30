@@ -1,4 +1,7 @@
+import { intro, trip } from './trip';
 export const seats = {
+  intro,
+  trip,
   title: 'Choose your seat',
   back: 'Back to flight search',
   loading: 'Opening the cabin',

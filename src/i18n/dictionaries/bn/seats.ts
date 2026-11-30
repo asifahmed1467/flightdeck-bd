@@ -1,4 +1,7 @@
+import { intro, trip } from './trip';
 export const seats = {
+  intro,
+  trip,
   title: 'আপনার আসন বাছুন',
   back: 'ফ্লাইট অনুসন্ধানে ফিরুন',
   loading: 'কেবিন খোলা হচ্ছে',
