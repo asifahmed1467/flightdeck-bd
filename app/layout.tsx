@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 
 import { brand } from '@/config/brand';
 import { htmlLang } from '@/i18n/config';
+import { PwaRegister } from '@/features/pwa/register';
 import { brandName } from '@/i18n/dictionary';
 import { getI18n } from '@/i18n/get-locale';
 import { I18nProvider } from '@/i18n/i18n-provider';
@@ -18,6 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s · ${name}` },
     description: t.meta.description,
     applicationName: name,
+    appleWebApp: { capable: true, title: name },
   };
 }
 
@@ -30,7 +32,7 @@ export const viewport: Viewport = {
 };
 
 export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
-  const { locale } = await getI18n();
+  const { locale, t } = await getI18n();
   return (
     <html
       lang={htmlLang[locale]}
@@ -39,7 +41,10 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
       style={brandCssVars(brand)}
     >
       <body>
-        <I18nProvider locale={locale}>{children}</I18nProvider>
+        <I18nProvider locale={locale} t={t}>
+          {children}
+          <PwaRegister />
+        </I18nProvider>
       </body>
     </html>
   );

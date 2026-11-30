@@ -1,6 +1,7 @@
 /** The last boarding pass of each booking, kept on this device for when there is no connection. */
 import { BoardingPassResponseSchema, type BoardingPassResponse } from '@/contracts/boarding-pass';
 import { api } from '@/features/api/client';
+import { clearOfflineCaches, dropOffline, keepOffline } from '@/features/pwa/offline-cache';
 import type { Locale } from '@/i18n/config';
 
 const PREFIX = 'nokshi.pass.';
@@ -8,6 +9,9 @@ const PREFIX = 'nokshi.pass.';
 export function savePass(data: BoardingPassResponse): void {
   try {
     window.localStorage.setItem(PREFIX + data.pnr, JSON.stringify(data));
+    // The pages that show it, so they open without a connection.
+    keepOffline(`/trips/${data.pnr}`);
+    keepOffline('/trips');
   } catch {
     // Storage full or blocked: the pass is still on screen.
   }
@@ -26,6 +30,8 @@ export function loadPass(pnr: string): BoardingPassResponse | null {
 
 /** Removes saved passes: after logout, or when a booking is cancelled or changed. */
 export function forgetPass(pnr?: string): void {
+  if (pnr) dropOffline(`/trips/${pnr}`);
+  else clearOfflineCaches();
   try {
     for (const key of Object.keys(window.localStorage)) {
       if (pnr ? key === PREFIX + pnr : key.startsWith(PREFIX)) window.localStorage.removeItem(key);

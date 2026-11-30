@@ -6,7 +6,7 @@ import { StatePanel } from '@/components/states/state-panel';
 import { buttonClass } from '@/components/ui/button-styles';
 import { brand } from '@/config/brand';
 import { defaultLocale, htmlLang, type Locale } from '@/i18n/config';
-import { getDictionary } from '@/i18n/dictionary';
+import { errorCopy } from '@/i18n/dictionaries/error-copy';
 import { parseLocaleCookie } from '@/i18n/locale-cookie';
 import { bangla, latin } from '@/styles/fonts';
 import { brandCssVars } from '@/styles/tokens';
@@ -26,7 +26,7 @@ const noopSubscribe = () => () => undefined;
  */
 export default function GlobalError({ retry }: { error: unknown; retry: () => void }) {
   const locale = useSyncExternalStore(noopSubscribe, readLocaleCookie, () => defaultLocale);
-  const t = getDictionary(locale);
+  const copy = errorCopy[locale];
 
   return (
     <html
@@ -36,12 +36,12 @@ export default function GlobalError({ retry }: { error: unknown; retry: () => vo
       style={brandCssVars(brand)}
     >
       <body>
-        <title>{t.states.error.title}</title>
+        <title>{copy.error.title}</title>
         <main className="px-safe pt-safe mx-auto flex min-h-dvh max-w-xl items-center py-10">
           <div role="alert" className="w-full">
-            <StatePanel tone="error" headingLevel={1} title={t.states.error.title} body={t.states.error.body}>
+            <StatePanel tone="error" headingLevel={1} title={copy.error.title} body={copy.error.body}>
               <button type="button" onClick={retry} className={buttonClass('primary')}>
-                {t.common.retry}
+                {copy.retry}
               </button>
             </StatePanel>
           </div>

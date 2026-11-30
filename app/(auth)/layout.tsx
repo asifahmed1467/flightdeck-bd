@@ -1,3 +1,4 @@
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { ReactNode } from 'react';
 
 import { BrandMark } from '@/components/shell/brand-mark';
@@ -33,7 +34,9 @@ export default async function AuthLayout({ children }: Readonly<{ children: Reac
       <div className="px-safe mx-auto flex w-full max-w-6xl flex-1 flex-col md:flex-row md:items-center md:gap-8">
         {/* The open sky: room for the aircraft, the loading line and the tilt button. */}
         <div className="flex min-h-[30dvh] flex-col justify-end py-2 md:min-h-[70dvh] md:flex-1">
-          <HeroBackdrop initialPhase={skyPhaseAt(new Date())} />
+          <FeatureBoundary silent>
+            <HeroBackdrop initialPhase={skyPhaseAt(new Date())} />
+          </FeatureBoundary>
         </div>
         <main id="main" className="w-full pb-[max(1.5rem,env(safe-area-inset-bottom,0px))] md:w-[26rem]">
           {children}

@@ -8,6 +8,7 @@ import { StitchProgress } from '@/components/states/stitch-progress';
 import { buttonClass } from '@/components/ui/button-styles';
 import { AuthResponseSchema, PASSWORD_MIN, type User } from '@/contracts/auth';
 import { api, type ApiFailure } from '@/features/api/client';
+import { forgetPass } from '@/features/boarding-pass/pass-store';
 import { format } from '@/i18n/dictionary';
 import { writeLocaleCookie } from '@/i18n/locale-cookie';
 import { useI18n } from '@/i18n/i18n-provider';
@@ -99,6 +100,8 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     });
     setPending(false);
     if (result.ok) {
+      // Passes saved by whoever used this device before must not carry over.
+      forgetPass();
       setUser(result.data.user);
       // The account's language wins after logging in.
       if (mode === 'login' && result.data.user.locale !== locale) {

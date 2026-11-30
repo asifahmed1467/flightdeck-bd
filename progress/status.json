@@ -3,7 +3,7 @@
   "overall": {
     "percent": 91,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T10:16:48.141Z"
+    "updatedAt": "2026-11-30T10:21:50.632Z"
   },
   "agents": {
     "platform": {
@@ -18,7 +18,7 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "done",
-      "step": "note Experience requests for platform listed in report"
+      "step": "note PWA, offline passes, per-feature boundaries and bundle trim built (untested)"
     }
   },
   "phases": [
@@ -254,6 +254,16 @@
           ],
           "note": "Built with polling (no Ably client); untested by instruction",
           "updatedAt": "2026-11-30T10:03:40.848Z"
+        },
+        {
+          "id": "3.3",
+          "owner": "experience",
+          "title": "Immersive seat selection: flying plane, in-seat travel preview",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "Queued after 7.2",
+          "updatedAt": null
         }
       ]
     },
@@ -327,11 +337,11 @@
           "id": "6.2",
           "owner": "experience",
           "title": "Performance, a11y, offline PWA",
-          "state": "todo",
-          "percent": 0,
+          "state": "done",
+          "percent": 100,
           "files": [],
           "note": "",
-          "updatedAt": null
+          "updatedAt": "2026-11-30T10:21:50.632Z"
         }
       ]
     },
@@ -1294,6 +1304,24 @@
       "agent": "experience",
       "kind": "note",
       "text": "Experience requests for platform listed in report"
+    },
+    {
+      "t": "2026-11-30T10:19:32.970Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "User: richer seat-selection animation and realistic plane/seat imagery (task 3.3 queued)"
+    },
+    {
+      "t": "2026-11-30T10:21:23.080Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "PWA: manifest, icons, service worker, boundaries"
+    },
+    {
+      "t": "2026-11-30T10:21:50.632Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "PWA, offline passes, per-feature boundaries and bundle trim built (untested)"
     }
   ]
 }

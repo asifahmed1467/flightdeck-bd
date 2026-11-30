@@ -180,7 +180,7 @@ export function SavedPassengers() {
             }}
           >
             {/* Checkout fixes infants by seat; here any type can be chosen. */}
-            <label className="flex items-center gap-3 text-small font-semibold">
+            <label className="flex min-h-11 items-center gap-3 text-small font-semibold">
               <input
                 type="checkbox"
                 className="size-5"
@@ -197,7 +197,7 @@ export function SavedPassengers() {
             {editing.saved?.documentMasked ? (
               <>
                 <p className="text-small">{format(copy.keepDoc, { doc: editing.saved.documentMasked })}</p>
-                <label className="flex items-center gap-3 text-small">
+                <label className="flex min-h-11 items-center gap-3 text-small">
                   <input
                     type="checkbox"
                     className="size-5"

@@ -10,6 +10,7 @@ import { SeatSchema, type Seat } from '@/contracts/seat-map';
 import type { Locale } from '@/i18n/config';
 import { bn } from '@/i18n/dictionaries/bn';
 import { en } from '@/i18n/dictionaries/en';
+import { getDictionary } from '@/i18n/get-dictionary';
 import { I18nProvider } from '@/i18n/i18n-provider';
 
 import { SeatMap2D } from './seat-map-2d';
@@ -42,7 +43,7 @@ function Harness({
 }) {
   const [selected, setSelected] = useState<string[]>([]);
   return (
-    <I18nProvider locale={locale}>
+    <I18nProvider locale={locale} t={getDictionary(locale)}>
       <SeatMap2D
         aircraftType={getAircraftType(code)}
         seats={seatsFor(code, taken)}
