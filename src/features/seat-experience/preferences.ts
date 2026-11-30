@@ -1,14 +1,15 @@
 'use client';
 
 /**
- * Seat preferences used by "Best seat for me". Kept on this device until the
- * profile has an API for them; the Profile tab can reuse this store.
+ * Seat preferences used by "Best seat for me", cached on this device. For signed-in
+ * users the profile is the source of truth (see preference-sync.ts).
  */
 import { useSyncExternalStore } from 'react';
 import { z } from 'zod';
 
 const SeatPreferencesSchema = z.object({
   position: z.enum(['any', 'window', 'aisle']),
+  zone: z.enum(['any', 'front', 'middle', 'rear']).default('any'),
   quiet: z.boolean(),
   legroom: z.boolean(),
   view: z.boolean(),
@@ -19,6 +20,7 @@ export type SeatPreferences = z.infer<typeof SeatPreferencesSchema>;
 
 export const defaultPreferences: SeatPreferences = {
   position: 'window',
+  zone: 'any',
   quiet: false,
   legroom: false,
   view: false,
@@ -30,7 +32,7 @@ const KEY = 'nokshi.seatPrefs.v1';
 const listeners = new Set<() => void>();
 let current: SeatPreferences | null = null;
 
-function read(): SeatPreferences {
+export function readPreferences(): SeatPreferences {
   if (current) return current;
   try {
     const saved: unknown = JSON.parse(window.localStorage.getItem(KEY) ?? 'null');
@@ -58,5 +60,5 @@ function subscribe(listener: () => void) {
 }
 
 export function useSeatPreferences(): SeatPreferences {
-  return useSyncExternalStore(subscribe, read, () => defaultPreferences);
+  return useSyncExternalStore(subscribe, readPreferences, () => defaultPreferences);
 }

@@ -51,8 +51,10 @@ export function alternativesFor(
   return [...first, ...rest].slice(0, ALTERNATIVES);
 }
 
-function preferenceScore(seat: Seat, prefs: SeatPreferences): number {
+function preferenceScore(seat: Seat, prefs: SeatPreferences, lastRow: number): number {
   let total = seat.score.score;
+  const third = Math.min(2, Math.floor(((seat.row - 1) * 3) / lastRow));
+  if (prefs.zone === (['front', 'middle', 'rear'] as const)[third]) total += 25;
   if (prefs.position !== 'any' && seat.features.includes(prefs.position)) total += 30;
   for (const reason of seat.score.reasons) {
     if (prefs.quiet && reason.factor === 'noise') total += reason.points * 2;
@@ -84,7 +86,8 @@ export function bestSeats(seats: readonly Seat[], options: BestSeatOptions): str
   const inClass = prefs.sameClass && classCode ? free.filter((s) => s.classCode === classCode) : free;
   const pool = inClass.length >= count ? inClass : free;
   if (pool.length < count) return null;
-  const ranked = new Map(pool.map((s) => [s.seatNo, preferenceScore(s, prefs)]));
+  const lastRow = Math.max(...seats.map((s) => s.row));
+  const ranked = new Map(pool.map((s) => [s.seatNo, preferenceScore(s, prefs, lastRow)]));
   const value = (s: Seat) => ranked.get(s.seatNo) ?? 0;
 
   let best: { total: number; group: Seat[] } | null = null;

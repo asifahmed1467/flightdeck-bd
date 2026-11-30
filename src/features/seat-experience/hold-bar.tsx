@@ -133,7 +133,10 @@ export function HoldBar({
         </div>
 
         {held ? (
-          <Link href={`/book/checkout?hold=${hold.holdId}&${returnPath.split('?')[1] ?? ''}`} className={primary}>
+          <Link
+            href={`/book/checkout?hold=${hold.holdId}&${returnPath.split('?')[1] ?? ''}`}
+            className={primary}
+          >
             {copy.continue}
           </Link>
         ) : (
