@@ -1,17 +1,17 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 46,
+    "percent": 47,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T09:24:49.677Z"
+    "updatedAt": "2026-11-30T09:28:09.905Z"
   },
   "agents": {
     "platform": {
       "name": "platform-engineer",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
-      "state": "working",
-      "step": "test 2.1 search, calendar, airports tested on PGlite"
+      "state": "done",
+      "step": "note 2.1 done: gate green on committed tree; real DB needs migration 0001 then db:seed"
     },
     "experience": {
       "name": "experience-engineer",
@@ -189,11 +189,17 @@
           "id": "2.1",
           "owner": "platform",
           "title": "Search, pricing, fare calendar API",
-          "state": "doing",
-          "percent": 85,
-          "files": [],
-          "note": "",
-          "updatedAt": "2026-11-30T09:24:44.128Z"
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "app/api/flights/search/route.ts",
+            "src/server/search/handlers.ts",
+            "src/config/pricing.ts",
+            "src/config/search-results.ts",
+            "drizzle/0001_empty_scarlet_spider.sql"
+          ],
+          "note": "Search, calendar, airports done; apply migration 0001 + seed on real DB",
+          "updatedAt": "2026-11-30T09:28:09.905Z"
         },
         {
           "id": "2.2",
@@ -1072,6 +1078,12 @@
       "agent": "experience",
       "kind": "write",
       "text": "Auth forms, API client, profile account panel"
+    },
+    {
+      "t": "2026-11-30T09:28:09.905Z",
+      "agent": "platform",
+      "kind": "note",
+      "text": "2.1 done: gate green on committed tree; real DB needs migration 0001 then db:seed"
     }
   ]
 }
