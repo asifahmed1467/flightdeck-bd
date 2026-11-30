@@ -198,3 +198,15 @@
   transform-origin: 0 0;
   animation: prop-spin 0.35s linear infinite;
 }
+
+/* Boarding pass: printed out once. Used behind motion-safe. */
+@keyframes pass-in {
+  from {
+    translate: 0 3rem;
+    rotate: -2deg;
+    opacity: 0;
+  }
+}
+@utility animate-pass-in {
+  animation: pass-in 0.8s var(--ease-gentle) 1 both;
+}

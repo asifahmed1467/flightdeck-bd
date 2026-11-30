@@ -1,12 +1,3 @@
-export const checkout = {
-  title: 'Checkout',
-  intro: 'Passenger details and payment for the seats you are holding.',
-  placeholderTitle: 'Checkout is being built',
-  placeholderBody:
-    'Your seats stay held until the countdown ends. Payment is not open yet, so nothing has been charged.',
-  back: 'Back to flight search',
-} as const;
-
 export const seats = {
   title: 'Choose your seat',
   back: 'Back to flight search',
