@@ -1,6 +1,6 @@
-# Nokshi Air (flightdeck-bd)
+# ASIF AIR (flightdeck-bd)
 
-A flight booking web app for Bangladesh domestic routes, built around choosing a seat you can preview. It uses a demo brand and its own demo inventory; it is not affiliated with any airline.
+A flight booking web app for Bangladesh domestic routes, built around choosing a seat you can preview. It runs on its own demo inventory and is not affiliated with any real airline.
 
 **Live demo:** https://aeroplane-five.vercel.app
 

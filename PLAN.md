@@ -1,4 +1,6 @@
-# Nokshi Air — Master Plan
+# ASIF AIR — Master Plan
+
+> The product was renamed from the original demo brand "Nokshi Air" to **ASIF AIR**. `src/config/brand.ts` is authoritative.
 **Bangladesh domestic flight booking with a seat-first 3D experience**
 Prices in BDT (৳) · Asia/Dhaka timezone · Bangla + English · Deployed on Vercel
 
