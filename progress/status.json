@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 21,
+    "percent": 23,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T09:06:16.884Z"
+    "updatedAt": "2026-11-30T09:08:14.163Z"
   },
   "agents": {
     "platform": {
@@ -11,14 +11,14 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "working",
-      "step": "write src/mocks (data, handlers, node/browser setup), API mocking flag, tests"
+      "step": "test Mocks verified (173 tests), README for frontend, tests isolated from .env files"
     },
     "experience": {
       "name": "experience-engineer",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
-      "state": "waiting",
-      "step": "write QualityProvider, capability detection store, SceneErrorBoundary"
+      "state": "working",
+      "step": "read Reviewed committed liveries and 3D logic; building the cinematic hero"
     }
   },
   "phases": [
@@ -84,15 +84,15 @@
           "id": "1.1",
           "owner": "platform",
           "title": "Contracts + MSW mocks",
-          "state": "doing",
-          "percent": 85,
+          "state": "done",
+          "percent": 100,
           "files": [
-            "src/contracts/index.ts",
-            "src/config/fleet/index.ts",
-            "src/contracts/seat-map.ts"
+            "src/mocks/README.md",
+            "src/mocks/mocks.test.ts",
+            "vitest.config.mts"
           ],
-          "note": "Contracts committed; MSW mocks remaining",
-          "updatedAt": "2026-11-30T06:12:22.917Z"
+          "note": "Contracts and MSW mocks done; frontend steps in src/mocks/README.md",
+          "updatedAt": "2026-11-30T09:08:14.163Z"
         },
         {
           "id": "1.2",
@@ -119,7 +119,7 @@
           "owner": "experience",
           "title": "QualityProvider, 3D hero, 2.5D fallback",
           "state": "doing",
-          "percent": 30,
+          "percent": 45,
           "files": [
             "src/features/three/quality-provider.tsx",
             "src/features/three/detect.ts",
@@ -127,7 +127,7 @@
             "src/features/three/scene-error-boundary.tsx"
           ],
           "note": "Paused (one agent at a time); partial work saved",
-          "updatedAt": "2026-11-30T06:03:24.312Z"
+          "updatedAt": "2026-11-30T09:07:29.606Z"
         },
         {
           "id": "1.5",
@@ -324,7 +324,14 @@
       ]
     }
   ],
-  "requests": [],
+  "requests": [
+    {
+      "t": "2026-11-30T09:08:14.163Z",
+      "from": "platform",
+      "text": "experience: add public/mockServiceWorker.js and a mock provider (see src/mocks/README.md)",
+      "state": "open"
+    }
+  ],
   "log": [
     {
       "t": "2026-11-30T05:24:02.938Z",
@@ -961,6 +968,18 @@
       "agent": "orchestrator",
       "kind": "note",
       "text": "User: complete the project, two agents in parallel (Sonnet 5.5 medium)"
+    },
+    {
+      "t": "2026-11-30T09:07:29.606Z",
+      "agent": "experience",
+      "kind": "read",
+      "text": "Reviewed committed liveries and 3D logic; building the cinematic hero"
+    },
+    {
+      "t": "2026-11-30T09:08:14.163Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "Mocks verified (173 tests), README for frontend, tests isolated from .env files"
     }
   ]
 }
