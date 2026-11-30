@@ -1,3 +1,4 @@
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { Metadata } from 'next';
 
 import { CabinClassSchema } from '@/contracts/common';
@@ -29,12 +30,14 @@ export default async function SeatsPage({
   const returnPath = `/book/seats/${encodeURIComponent(flightId)}?${classCode ? `class=${classCode}&` : ''}${passengerQuery(passengers)}`;
 
   return (
-    <SeatExperience
-      key={flightId}
-      flightId={flightId}
-      classCode={classCode}
-      passengers={passengers}
-      returnPath={returnPath}
-    />
+    <FeatureBoundary>
+      <SeatExperience
+        key={flightId}
+        flightId={flightId}
+        classCode={classCode}
+        passengers={passengers}
+        returnPath={returnPath}
+      />
+    </FeatureBoundary>
   );
 }

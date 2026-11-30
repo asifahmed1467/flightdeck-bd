@@ -1,3 +1,4 @@
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { Metadata } from 'next';
 import { connection } from 'next/server';
 import { Suspense } from 'react';
@@ -26,7 +27,9 @@ export default async function BookPage() {
         <HeroPoster phase={skyPhaseAt(new Date())} liveryId={brand.defaultLivery} />
       </div>
       <Suspense fallback={<StitchProgress label={t.states.loading} />}>
-        <SearchExperience today={today} />
+        <FeatureBoundary>
+          <SearchExperience today={today} />
+        </FeatureBoundary>
       </Suspense>
     </div>
   );

@@ -1,3 +1,4 @@
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { Metadata } from 'next';
 
 import { IdSchema, PnrSchema } from '@/contracts/common';
@@ -24,12 +25,14 @@ export default async function CheckoutPage({
   const pnr = PnrSchema.safeParse(query.get('pnr'));
 
   return (
-    <CheckoutFlow
-      key={query.toString()}
-      holdId={hold.success ? hold.data : null}
-      pnr={pnr.success ? pnr.data : null}
-      counts={passengersFromParams(query)}
-      returnPath={`/book/checkout?${query.toString()}`}
-    />
+    <FeatureBoundary>
+      <CheckoutFlow
+        key={query.toString()}
+        holdId={hold.success ? hold.data : null}
+        pnr={pnr.success ? pnr.data : null}
+        counts={passengersFromParams(query)}
+        returnPath={`/book/checkout?${query.toString()}`}
+      />
+    </FeatureBoundary>
   );
 }

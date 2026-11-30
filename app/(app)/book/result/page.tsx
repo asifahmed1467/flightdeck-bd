@@ -1,3 +1,4 @@
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 
@@ -30,7 +31,9 @@ export default async function ResultPage({
   }
   return (
     <div className="mx-auto w-full max-w-md">
-      <ResultView key={pnr.data} pnr={pnr.data} />
+      <FeatureBoundary>
+        <ResultView key={pnr.data} pnr={pnr.data} />
+      </FeatureBoundary>
     </div>
   );
 }

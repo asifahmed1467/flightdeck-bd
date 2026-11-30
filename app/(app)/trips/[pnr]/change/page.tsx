@@ -1,3 +1,4 @@
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { connection } from 'next/server';
@@ -21,7 +22,9 @@ export default async function ChangePage({ params }: { params: Promise<{ pnr: st
   return (
     <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
       <h1 className="text-display font-semibold">{t.trips.changePage.title}</h1>
-      <ChangeFlow pnr={pnr.data} today={dhakaDateKey(new Date())} />
+      <FeatureBoundary>
+        <ChangeFlow pnr={pnr.data} today={dhakaDateKey(new Date())} />
+      </FeatureBoundary>
     </div>
   );
 }

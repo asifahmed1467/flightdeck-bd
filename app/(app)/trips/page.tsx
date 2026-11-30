@@ -1,3 +1,4 @@
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { Metadata } from 'next';
 
 import { PageHeader } from '@/components/shell/page-header';
@@ -14,7 +15,9 @@ export default async function TripsPage() {
   return (
     <div className="flex flex-col gap-6">
       <PageHeader title={t.pages.trips.title} intro={t.pages.trips.intro} />
-      <TripsView />
+      <FeatureBoundary>
+        <TripsView />
+      </FeatureBoundary>
     </div>
   );
 }

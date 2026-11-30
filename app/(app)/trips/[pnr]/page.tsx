@@ -1,3 +1,4 @@
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
@@ -19,7 +20,9 @@ export default async function PassPage({ params }: { params: Promise<{ pnr: stri
   return (
     <div className="mx-auto flex w-full max-w-md flex-col gap-6">
       <h1 className="text-display font-semibold">{t.pass.title}</h1>
-      <BoardingPass pnr={pnr.data} />
+      <FeatureBoundary>
+        <BoardingPass pnr={pnr.data} />
+      </FeatureBoundary>
       <Link href="/trips" className={`${buttonClass('secondary')} self-center`}>
         {t.result.trips}
       </Link>
