@@ -4,6 +4,8 @@ import type { ReactNode } from 'react';
 import { brand } from '@/config/brand';
 import { htmlLang } from '@/i18n/config';
 import { PwaRegister } from '@/features/pwa/register';
+import { shareMetadata } from '@/features/seo/share-metadata';
+import { siteUrl } from '@/features/seo/site-url';
 import { brandName } from '@/i18n/dictionary';
 import { getI18n } from '@/i18n/get-locale';
 import { I18nProvider } from '@/i18n/i18n-provider';
@@ -19,6 +21,8 @@ export async function generateMetadata(): Promise<Metadata> {
     title: { default: name, template: `%s · ${name}` },
     description: t.meta.description,
     applicationName: name,
+    metadataBase: new URL(siteUrl()),
+    ...shareMetadata(locale, t),
     appleWebApp: { capable: true, title: name },
   };
 }
