@@ -17,7 +17,7 @@ const full = {
   SSLCZ_STORE_ID: 'store',
   SSLCZ_STORE_PASSWORD: 'pass@ssl',
   RESEND_API_KEY: 're_123',
-  EMAIL_FROM: 'Nokshi Air <tickets@example.com>',
+  EMAIL_FROM: 'ASIF AIR <tickets@example.com>',
   QR_SIGNING_SECRET: 'q'.repeat(32),
   DOC_ENCRYPTION_KEY: KEY_32,
   CRON_SECRET: 'c'.repeat(32),

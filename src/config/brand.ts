@@ -6,8 +6,8 @@
  * colour and nokshi stitch patterns are all derived from it, so no component
  * hard-codes a colour or a brand name.
  *
- * Default demo brand: "Nokshi Air", an original brand named after nokshi
- * kantha, the embroidered quilt of Bengal. It is not affiliated with any
+ * Current brand: "ASIF AIR", with patterns inspired by nokshi kantha, the
+ * embroidered quilt of Bengal. It is not affiliated with any
  * real airline and uses no real airline's name, logo or livery.
  */
 
@@ -70,8 +70,8 @@ export interface Brand {
 
 export const brand = {
   id: 'nokshi-air',
-  name: { en: 'Nokshi Air', bn: 'নকশি এয়ার' },
-  code: 'NK',
+  name: { en: 'ASIF AIR', bn: 'আসিফ এয়ার' },
+  code: 'ASF',
   colors: {
     primary: '#0b5a43',
     primaryStrong: '#073d2e',
