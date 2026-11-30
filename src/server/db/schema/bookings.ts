@@ -1,10 +1,16 @@
 import { sql } from 'drizzle-orm';
-import { check, date, index, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
+import { check, date, index, integer, jsonb, pgTable, text, unique, uuid } from 'drizzle-orm/pg-core';
 
 import type { PriceLine } from '../../../contracts/flight';
 import { users } from './auth';
 import { createdAt, instant, poisha } from './columns';
-import { bookingStatusEnum, docTypeEnum, passengerTypeEnum, paymentStatusEnum } from './enums';
+import {
+  bookingStatusEnum,
+  cabinClassEnum,
+  docTypeEnum,
+  passengerTypeEnum,
+  paymentStatusEnum,
+} from './enums';
 import { flights } from './flights';
 
 export const bookings = pgTable(
@@ -25,7 +31,10 @@ export const bookings = pgTable(
     priceLines: jsonb('price_lines').$type<PriceLine[]>().notNull(),
     contactEmail: text('contact_email').notNull(),
     contactPhone: text('contact_phone').notNull(),
+    /** "<userId>:<Idempotency-Key>", so keys are scoped to their user. */
     idempotencyKey: text('idempotency_key').notNull().unique(),
+    /** Fingerprint of the create request, to tell a retry from a reused key. */
+    requestHash: text('request_hash').notNull().default(''),
     payBy: instant('pay_by'),
     createdAt: createdAt(),
     updatedAt: instant('updated_at').notNull().defaultNow(),
@@ -54,6 +63,14 @@ export const passengers = pgTable(
     docType: docTypeEnum('doc_type'),
     /** AES-256-GCM ciphertext; the plain number is never stored. */
     docNoEncrypted: text('doc_no_encrypted'),
+    /**
+     * The booked seat, kept after `seat_assignments` rows are removed (expiry, cancel) so the
+     * booking still reads correctly and a late payment can claim the same seats. Null: infant.
+     */
+    seatNo: text('seat_no'),
+    classCode: cabinClassEnum('class_code').notNull().default('LITE'),
+    /** Order in the booking request. */
+    position: integer('position').notNull().default(0),
   },
   (t) => [index('passengers_booking_idx').on(t.bookingId)],
 );
