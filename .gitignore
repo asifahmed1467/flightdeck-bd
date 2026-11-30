@@ -16,3 +16,6 @@ progress/status.json.tmp
 
 .vercel
 .env*
+
+# k6 load-test session cookies
+scripts/k6/sessions.json
