@@ -13,12 +13,12 @@ import {
   FareCalendarResponseSchema,
   SearchQuerySchema,
   SearchResponseSchema,
-  type FareCalendarDay,
 } from '@/contracts/search';
 import { SeatMapResponseSchema, type Seat, type SeatStatus } from '@/contracts/seat-map';
 import { dhakaParts } from '@/lib/time';
 
-import { FARE_CLASSES, HOLIDAYS } from '@/config/fares';
+import { FARE_CLASSES, HOLIDAYS, SAMPLE_FEES } from '@/config/fares';
+import { fareCalendar, searchFlights } from '@/config/search-results';
 import {
   addDays,
   aircraftFor,
@@ -27,10 +27,10 @@ import {
   flightDetail,
   flightSeats,
   flightsOn,
+  flightRecord,
   flightSummary,
   inSchedule,
   presetStatus,
-  priceFor,
   type MockFlight,
 } from '../data/flights';
 import { AIRPORTS, ROUTES } from '@/config/network';
@@ -40,12 +40,10 @@ import { json, mock, MockError, readQuery } from '../http';
 
 const unavailable = (flightId: string) => new Set([...heldSeats(flightId), ...bookedSeats(flightId)]);
 
-/** Bookable flights of a day: inside the schedule and not yet departed. */
-function upcoming(from: string, to: string, date: string, now: Date) {
+/** Flights of a day that are inside the schedule. */
+function recordsOn(from: string, to: string, date: string, now: Date) {
   if (!inSchedule(date, now)) return [];
-  return flightsOn(from, to, date)
-    .filter((f) => departureOf(f) > now)
-    .map((f) => flightSummary(f, now, unavailable(f.id)));
+  return flightsOn(from, to, date).map((f) => flightRecord(f, now, unavailable(f.id)));
 }
 
 export function requireFlight(id: unknown): MockFlight {
@@ -64,6 +62,9 @@ export function seatMap(flight: MockFlight, now: Date): Seat[] {
   const held = new Set(heldSeats(flight.id, userId));
   const booked = new Set(bookedSeats(flight.id));
   const hour = dhakaParts(departureOf(flight)).hour;
+  // One price per class, computed once for the whole cabin.
+  const { fares } = flightSummary(flight, now, new Set());
+  const prices = new Map(fares.map((f) => [f.classCode, f.adult.totalPoisha]));
   return flightSeats(flight).map((seat) => {
     const preset = presetStatus(flight.id, seat.seatNo);
     let status: SeatStatus = preset;
@@ -81,15 +82,9 @@ export function seatMap(flight: MockFlight, now: Date): Seat[] {
       features: seat.features,
       status,
       score: mockSeatScore(seat, hour, flight.route.landmarks),
-      pricePoisha: priceFor(flight, seat.classCode, now).totalPoisha,
+      pricePoisha: prices.get(seat.classCode) ?? 0,
     };
   });
-}
-
-function calendarLevel(price: number | null, sorted: number[]): FareCalendarDay['level'] {
-  if (price === null) return 'none';
-  const at = (q: number) => sorted[Math.floor((sorted.length - 1) * q)] ?? 0;
-  return price <= at(0.25) ? 'low' : price > at(0.75) ? 'high' : 'normal';
 }
 
 export const flightHandlers = [
@@ -110,9 +105,14 @@ export const flightHandlers = [
     '*/api/flights/search',
     mock(({ request }) => {
       const query = readQuery(request, SearchQuerySchema);
-      const flights = upcoming(query.from, query.to, query.date, new Date()).filter(
-        (f) => !query.cabin || f.fares.some((fare) => fare.classCode === query.cabin && fare.available),
-      );
+      const now = new Date();
+      const flights = searchFlights(recordsOn(query.from, query.to, query.date, now), {
+        now,
+        fees: SAMPLE_FEES,
+        holidaySurchargePct: HOLIDAYS[query.date]?.surchargePct ?? 0,
+        seatsNeeded: query.adults + query.children,
+        cabin: query.cabin,
+      });
       const shown = new Set(flights.flatMap((f) => f.fares.map((fare) => fare.classCode)));
       return json(SearchResponseSchema, {
         query,
@@ -126,22 +126,12 @@ export const flightHandlers = [
     mock(({ request }) => {
       const { from, to, start, days } = readQuery(request, FareCalendarQuerySchema);
       const now = new Date();
-      const rows = Array.from({ length: days }, (_, i) => {
-        const date = addDays(start, i);
-        const flights = upcoming(from, to, date, now);
-        const prices = flights.flatMap((f) => f.lowestFarePoisha ?? []);
-        return {
-          date,
-          lowestFarePoisha: prices.length > 0 ? Math.min(...prices) : null,
-          flightCount: flights.length,
-          holiday: HOLIDAYS[date] ?? null,
-        };
-      });
-      const sorted = rows.flatMap((r) => r.lowestFarePoisha ?? []).sort((a, b) => a - b);
+      const dates = Array.from({ length: days }, (_, i) => addDays(start, i));
+      const records = dates.flatMap((date) => recordsOn(from, to, date, now));
       return json(FareCalendarResponseSchema, {
         from,
         to,
-        days: rows.map((r) => ({ ...r, level: calendarLevel(r.lowestFarePoisha, sorted) })),
+        days: fareCalendar({ dates, records, now, fees: SAMPLE_FEES, holidays: HOLIDAYS }),
       });
     }),
   ),

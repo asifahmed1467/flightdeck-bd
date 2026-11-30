@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 36,
+    "percent": 46,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T09:15:47.387Z"
+    "updatedAt": "2026-11-30T09:24:49.677Z"
   },
   "agents": {
     "platform": {
@@ -11,14 +11,14 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "working",
-      "step": "test Auth routes tested on PGlite; lint, 209 tests, build pass"
+      "step": "test 2.1 search, calendar, airports tested on PGlite"
     },
     "experience": {
       "name": "experience-engineer",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "working",
-      "step": "test 2D seat map core: 12 jsdom tests pass (TP-78 row 20, 78/72/182, no jet code shown)"
+      "step": "write Auth forms, API client, profile account panel"
     }
   },
   "phases": [
@@ -129,33 +129,32 @@
           "id": "1.4",
           "owner": "experience",
           "title": "QualityProvider, 3D hero, 2.5D fallback",
-          "state": "doing",
-          "percent": 45,
+          "state": "done",
+          "percent": 100,
           "files": [
-            "src/features/three/quality-provider.tsx",
-            "src/features/three/detect.ts",
-            "src/features/three/capability-store.ts",
-            "src/features/three/scene-error-boundary.tsx"
+            "src/features/hero/hero-backdrop.tsx",
+            "src/features/hero/scene/hero-scene.tsx",
+            "app/(auth)/layout.tsx"
           ],
-          "note": "Paused (one agent at a time); partial work saved",
-          "updatedAt": "2026-11-30T09:07:29.606Z"
+          "note": "Cinematic hero + 2.5D fallback, quality tiers; export HeroBackdrop",
+          "updatedAt": "2026-11-30T09:24:49.459Z"
         },
         {
           "id": "1.5",
           "owner": "experience",
           "title": "Signup + login pages, gate E2E",
-          "state": "todo",
-          "percent": 0,
+          "state": "doing",
+          "percent": 30,
           "files": [],
           "note": "",
-          "updatedAt": null
+          "updatedAt": "2026-11-30T09:24:49.677Z"
         },
         {
           "id": "1.6",
           "owner": "experience",
           "title": "Livery system: 3 original nokshi liveries",
-          "state": "doing",
-          "percent": 55,
+          "state": "done",
+          "percent": 100,
           "files": [
             "src/config/liveries/index.ts",
             "src/config/liveries/types.ts",
@@ -163,8 +162,8 @@
             "src/config/liveries/README.md",
             "src/config/brand.ts"
           ],
-          "note": "Paused (one agent at a time); partial work saved",
-          "updatedAt": "2026-11-30T06:00:53.279Z"
+          "note": "3 original nokshi liveries, registry, README, tests",
+          "updatedAt": "2026-11-30T09:24:49.576Z"
         },
         {
           "id": "1.7",
@@ -190,11 +189,11 @@
           "id": "2.1",
           "owner": "platform",
           "title": "Search, pricing, fare calendar API",
-          "state": "todo",
-          "percent": 0,
+          "state": "doing",
+          "percent": 85,
           "files": [],
           "note": "",
-          "updatedAt": null
+          "updatedAt": "2026-11-30T09:24:44.128Z"
         },
         {
           "id": "2.2",
@@ -1031,6 +1030,48 @@
       "agent": "platform",
       "kind": "test",
       "text": "Auth routes tested on PGlite; lint, 209 tests, build pass"
+    },
+    {
+      "t": "2026-11-30T09:19:36.527Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "User approved: db:migrate and db:seed on Neon (public schema)"
+    },
+    {
+      "t": "2026-11-30T09:19:37.654Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "pricing engine (test first), shared search builder, holidays table + migration"
+    },
+    {
+      "t": "2026-11-30T09:20:38.109Z",
+      "agent": "orchestrator",
+      "kind": "gate",
+      "text": "Neon migrated (0000) and demo data seeded; neon_auth untouched"
+    },
+    {
+      "t": "2026-11-30T09:24:44.128Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "2.1 search, calendar, airports tested on PGlite"
+    },
+    {
+      "t": "2026-11-30T09:24:49.459Z",
+      "agent": "experience",
+      "kind": "test",
+      "text": "Hero screenshots at 1440/440/360, four sky phases, context-loss swaps to 2.5D without reload"
+    },
+    {
+      "t": "2026-11-30T09:24:49.576Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "Liveries: 3 originals reviewed visually; registry tests pass"
+    },
+    {
+      "t": "2026-11-30T09:24:49.677Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "Auth forms, API client, profile account panel"
     }
   ]
 }

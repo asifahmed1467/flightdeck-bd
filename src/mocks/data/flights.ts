@@ -2,8 +2,9 @@
 import { aircraftOfType, getAircraftType, layoutSeats, type LayoutSeat } from '@/config/fleet';
 import { CABIN_CLASSES, type CabinClass } from '@/contracts/common';
 import type { Aircraft, FlightDetail, FlightSummary, Route } from '@/contracts/flight';
-import { adultPrice, HOLIDAYS } from '@/config/fares';
+import { BASE_POISHA, HOLIDAYS, SAMPLE_FEES } from '@/config/fares';
 import { ROUTES } from '@/config/network';
+import { buildFlightSummary, type FlightRecord } from '@/config/search-results';
 import {
   addDays,
   flightIdFor,
@@ -13,7 +14,7 @@ import {
   SCHEDULE_DAYS,
   timesFor,
 } from '@/config/schedule';
-import { dhakaDateKey, dhakaDayStartUtc, dhakaParts } from '@/lib/time';
+import { dhakaDateKey, dhakaDayStartUtc } from '@/lib/time';
 
 export { addDays, gateOf, hash };
 
@@ -63,43 +64,16 @@ export function presetStatus(id: string, seatNo: string): 'available' | 'booked'
   return roll < 32 ? 'booked' : roll < 33 ? 'blocked' : 'available';
 }
 
-function demandPct(flight: MockFlight, now: Date): number {
-  const dep = departureOf(flight);
-  const daysOut = (dep.getTime() - now.getTime()) / 86_400_000;
-  const early = daysOut < 3 ? 35 : daysOut < 7 ? 20 : daysOut < 21 ? 5 : 0;
-  const weekend = [4, 5, 6].includes(dhakaParts(dep).weekday) ? 10 : 0;
-  const holiday = HOLIDAYS[flight.date] ? 30 : 0;
-  return 90 + early + weekend + holiday + (hash(flight.id) % 4) * 5;
-}
-
-export const priceFor = (flight: MockFlight, classCode: CabinClass, now: Date) =>
-  adultPrice(classCode, demandPct(flight, now));
-
-/** `unavailable` lists seats taken by holds and bookings made during this mock session. */
-export function flightSummary(
+/** The flight as the pricing engine sees it. `unavailable` seats lower availability only. */
+export function flightRecord(
   flight: MockFlight,
   now: Date,
-  unavailable: ReadonlySet<string>,
-): FlightSummary {
+  unavailable: ReadonlySet<string> = new Set(),
+): FlightRecord {
   const depAt = departureOf(flight);
   const arrAt = new Date(depAt.getTime() + flight.route.blockMinutes * 60_000);
   const seats = flightSeats(flight);
-  const open = depAt > now;
-  const fares = CABIN_CLASSES.filter((c) => seats.some((s) => s.classCode === c)).map((classCode) => {
-    const seatsLeft = seats.filter(
-      (s) =>
-        s.classCode === classCode &&
-        !unavailable.has(s.seatNo) &&
-        presetStatus(flight.id, s.seatNo) === 'available',
-    ).length;
-    return {
-      classCode,
-      available: open && seatsLeft > 0,
-      seatsLeft,
-      adult: priceFor(flight, classCode, now),
-    };
-  });
-  const prices = fares.filter((f) => f.available).map((f) => f.adult.totalPoisha);
+  const free = seats.filter((s) => presetStatus(flight.id, s.seatNo) === 'available');
   return {
     id: flight.id,
     flightNo: flightNumberFor(flight.route, flight.slot),
@@ -109,10 +83,35 @@ export function flightSummary(
     arrAt: arrAt.toISOString(),
     blockMinutes: flight.route.blockMinutes,
     aircraft: aircraftFor(flight),
-    status: open ? 'SCHEDULED' : arrAt > now ? 'DEPARTED' : 'ARRIVED',
-    fares,
-    lowestFarePoisha: prices.length > 0 ? Math.min(...prices) : null,
+    status: depAt > now ? 'SCHEDULED' : arrAt > now ? 'DEPARTED' : 'ARRIVED',
+    // Preset sales only, so holds made during a mock session never move the price.
+    loadFactorPct: Math.floor(((seats.length - free.length) * 100) / seats.length),
+    classes: CABIN_CLASSES.filter((c) => seats.some((s) => s.classCode === c)).map((classCode) => ({
+      classCode,
+      basePoisha: BASE_POISHA[classCode],
+      seatsLeft: free.filter((s) => s.classCode === classCode && !unavailable.has(s.seatNo)).length,
+    })),
   };
+}
+
+/** `unavailable` lists seats taken by holds and bookings made during this mock session. */
+export function flightSummary(
+  flight: MockFlight,
+  now: Date,
+  unavailable: ReadonlySet<string>,
+): FlightSummary {
+  return buildFlightSummary(flightRecord(flight, now, unavailable), {
+    now,
+    fees: SAMPLE_FEES,
+    holidaySurchargePct: HOLIDAYS[flight.date]?.surchargePct ?? 0,
+    seatsNeeded: 1,
+  });
+}
+
+export function priceFor(flight: MockFlight, classCode: CabinClass, now: Date) {
+  const fare = flightSummary(flight, now, new Set()).fares.find((f) => f.classCode === classCode);
+  if (!fare) throw new RangeError(`No ${classCode} fare on ${flight.route.id}`);
+  return fare.adult;
 }
 
 export function flightDetail(flight: MockFlight, now: Date, unavailable: ReadonlySet<string>): FlightDetail {

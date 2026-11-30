@@ -74,3 +74,12 @@ Same contract at `/api/auth/*`. In addition:
 - Mutations must be same-origin `fetch` calls (the browser sends `Origin` itself).
 - `RATE_LIMITED` carries `details.retryAfterSeconds`. A missing or unreachable database or Redis
   returns `UPSTREAM_UNAVAILABLE` (503): render the error state.
+
+## Search and fare calendar (task 2.1)
+
+Mocks and the real `/api/airports`, `/api/flights/search` and `/api/flights/calendar` share one
+builder (`src/config/search-results.ts`): same pricing, availability, ordering and heat levels.
+Seat availability differs (mocks pre-sell about a third of each cabin). The real routes answer 503
+`UPSTREAM_UNAVAILABLE` only when the database fails and nothing is cached, and 429 `RATE_LIMITED`
+above 120 searches or 60 calendar requests a minute per address. `available` means the class has
+room for all adults and children in the query.
