@@ -15,6 +15,12 @@ export default async function AuthLayout({ children }: Readonly<{ children: Reac
   const { locale, t } = await getI18n();
   return (
     <div className="relative isolate flex min-h-dvh flex-col">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-50 focus:rounded-control focus:bg-primary focus:px-4 focus:py-3 focus:text-on-primary"
+      >
+        {t.common.skipToContent}
+      </a>
       <header className="pt-safe">
         <div className="px-safe mx-auto flex max-w-6xl items-center justify-between gap-3 py-2">
           <div className="rounded-control bg-surface-raised/95 pl-1">
