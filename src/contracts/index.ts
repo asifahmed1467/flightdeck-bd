@@ -14,3 +14,4 @@ export * from './boarding-pass';
 export * from './realtime';
 export * from './trips';
 export * from './profile';
+export * from './health';
