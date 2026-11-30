@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 
-import { PlaceholderPage } from '@/components/shell/placeholder-page';
+import { PageHeader } from '@/components/shell/page-header';
+import { TripsView } from '@/features/trips/trips-view';
 import { getI18n } from '@/i18n/get-locale';
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -10,5 +11,10 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function TripsPage() {
   const { t } = await getI18n();
-  return <PlaceholderPage t={t} copy={t.pages.trips} />;
+  return (
+    <div className="flex flex-col gap-6">
+      <PageHeader title={t.pages.trips.title} intro={t.pages.trips.intro} />
+      <TripsView />
+    </div>
+  );
 }
