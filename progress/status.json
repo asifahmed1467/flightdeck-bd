@@ -1,0 +1,267 @@
+{
+  "project": "Nokshi Air",
+  "overall": {
+    "percent": 0,
+    "phase": "0 Setup",
+    "updatedAt": "2026-11-30T05:24:03.042Z"
+  },
+  "agents": {
+    "platform": {
+      "name": "platform-engineer",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "state": "idle"
+    },
+    "experience": {
+      "name": "experience-engineer",
+      "model": "claude-opus-5-5",
+      "effort": "medium",
+      "state": "idle"
+    }
+  },
+  "phases": [
+    {
+      "id": "0",
+      "name": "Setup",
+      "tasks": [
+        {
+          "id": "0.1",
+          "owner": "platform",
+          "title": "Next.js + TS strict + tooling",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "0.2",
+          "owner": "platform",
+          "title": "env.ts, Drizzle + Neon, Upstash, AppError",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "0.3",
+          "owner": "experience",
+          "title": "Tokens, fonts, i18n, tab shell",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "0.4",
+          "owner": "experience",
+          "title": "/dev/build iPhone 18 Pro Max viewer",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        }
+      ]
+    },
+    {
+      "id": "1",
+      "name": "Foundation",
+      "tasks": [
+        {
+          "id": "1.1",
+          "owner": "platform",
+          "title": "Contracts, schema, seed, auth",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "1.2",
+          "owner": "experience",
+          "title": "Login/signup, 3D hero, quality tiers",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        }
+      ]
+    },
+    {
+      "id": "2",
+      "name": "Search",
+      "tasks": [
+        {
+          "id": "2.1",
+          "owner": "platform",
+          "title": "Search, pricing, fare calendar API",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "2.2",
+          "owner": "experience",
+          "title": "Search form, fare strip, results",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        }
+      ]
+    },
+    {
+      "id": "3",
+      "name": "Seats",
+      "tasks": [
+        {
+          "id": "3.1",
+          "owner": "platform",
+          "title": "Seat map, Seat Score, holds, realtime",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "3.2",
+          "owner": "experience",
+          "title": "Cabin fly-through, seat map, window view",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        }
+      ]
+    },
+    {
+      "id": "4",
+      "name": "Pay & pass",
+      "tasks": [
+        {
+          "id": "4.1",
+          "owner": "platform",
+          "title": "Bookings, SSLCommerz, IPN, signed QR",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "4.2",
+          "owner": "experience",
+          "title": "Checkout, boarding pass, Share as Story",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        }
+      ]
+    },
+    {
+      "id": "5",
+      "name": "Rest of app",
+      "tasks": [
+        {
+          "id": "5.1",
+          "owner": "platform",
+          "title": "Trips, change/cancel, profile APIs",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "5.2",
+          "owner": "experience",
+          "title": "Trips, Fleet, Routes, Profile, Bangla",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        }
+      ]
+    },
+    {
+      "id": "6",
+      "name": "Harden",
+      "tasks": [
+        {
+          "id": "6.1",
+          "owner": "platform",
+          "title": "Security, rate limits, audit, backups",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "6.2",
+          "owner": "experience",
+          "title": "Performance, a11y, offline PWA",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        }
+      ]
+    },
+    {
+      "id": "7",
+      "name": "Launch",
+      "tasks": [
+        {
+          "id": "7.1",
+          "owner": "platform",
+          "title": "Production env on Vercel, alerts",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "7.2",
+          "owner": "experience",
+          "title": "Landing page, OG images",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        }
+      ]
+    }
+  ],
+  "requests": [],
+  "log": [
+    {
+      "t": "2026-11-30T05:24:02.938Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "Node 26 + pnpm 12 installed; Phase 0 split into 4 tasks"
+    },
+    {
+      "t": "2026-11-30T05:24:03.042Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "Delegating 0.1 to platform; 0.2-0.4 start in parallel once the skeleton exists"
+    }
+  ]
+}

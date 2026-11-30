@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent build control</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: calm air-traffic-control precision; the build is a flight being worked.
+IDEA: an ATC radar route + paper flight strips; each agent is an aircraft flying phase waypoints.
+PICTURE: full-width route with 8 phase waypoints, two aircraft on parallel lanes, tower = orchestrator.
+COLOUR and TYPE: slate night / pale day ground, teal (platform), coral (experience), white tower; IBM Plex Sans + Mono for the feed.
+LAYOUT: header readout, route picture, two agent consoles, strips board + live feed; stacks on phones (440px).
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#eef0ec,#0e1316);--panel:light-dark(#ffffff,#161d21);--line:light-dark(#d5dad3,#25313a);
+--ink:light-dark(#111a1f,#e8eef0);--mute:light-dark(#5b6870,#8b9aa3);
+--pl:light-dark(#0f8f78,#3cc9aa);--ex:light-dark(#d4532f,#ff8a63);--tw:light-dark(#2b3a44,#f3f6f7);
+--ok:light-dark(#1d8a4a,#57d68d);--warn:light-dark(#b7791f,#f2b84b);--bad:light-dark(#c0392b,#ff6b5e);
+--strip:light-dark(#f6f2e4,#1d2529)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding:clamp(14px,3vw,32px) max(4vw,14px) 40px}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between}
+h1{font-size:clamp(24px,4vw,36px);line-height:1.05;margin:0;text-wrap:balance;font-weight:700}
+.sub{color:var(--mute);font-size:14px;margin-top:6px}
+.read{display:flex;gap:22px;align-items:flex-end;flex-wrap:wrap}
+.big{font-size:clamp(34px,6vw,52px);font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.lab{font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:4px 10px;border-radius:99px;border:1px solid var(--line);background:var(--panel)}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--warn)}
+.live .dot{background:var(--ok);animation:pulse 1.4s infinite}
+@keyframes pulse{50%{opacity:.3}}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+button,.file{font:600 14px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+button:focus-visible,.file:focus-within{outline:3px solid var(--pl);outline-offset:2px}
+.file input{position:absolute;opacity:0;width:1px;height:1px}
+.fig{position:relative;min-height:300px;margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.bar{height:6px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;border-radius:9px;transition:width .5s}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.agent h2{font-size:18px;margin:0;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.sw{width:12px;height:12px;border-radius:3px}
+.model{font-size:13px;color:var(--mute);font-weight:500}
+.state{margin-left:auto;font-size:13px;font-weight:600;padding:2px 9px;border-radius:99px;background:var(--bg)}
+.state.working{color:var(--ok)}.state.blocked{color:var(--bad)}.state.waiting{color:var(--warn)}.state.idle,.state.done{color:var(--mute)}
+.task{font-weight:600;margin:12px 0 6px}
+.step{font:14px/1.45 "IBM Plex Mono",monospace;color:var(--mute);min-height:2.9em;margin-top:8px;overflow-wrap:anywhere}
+.stats{display:flex;gap:18px;margin-top:10px;flex-wrap:wrap}
+.stats b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.files{margin:10px 0 0;padding:0;list-style:none;font:13px "IBM Plex Mono",monospace;color:var(--mute)}
+.files li{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tower{display:flex;gap:14px;align-items:center;margin-top:14px}
+.tower svg{flex:none}
+.tower p{margin:0}
+.cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:14px;margin-top:14px}
+h3{font-size:17px;margin:0 0 10px}
+.strip{display:grid;grid-template-columns:6px minmax(0,1fr) auto;gap:0 12px;align-items:center;background:var(--strip);border-radius:6px;margin-bottom:8px;padding:8px 12px 8px 0;font-size:14px}
+.strip .edge{align-self:stretch;border-radius:6px 0 0 6px}
+.strip .t{font-weight:600}.strip .m{font-size:13px;color:var(--mute)}
+.strip .s{font:500 13px "IBM Plex Mono",monospace;white-space:nowrap}
+.s.done{color:var(--ok)}.s.doing{color:var(--ink)}.s.blocked{color:var(--bad)}.s.todo{color:var(--mute)}
+.feed{font:13px/1.5 "IBM Plex Mono",monospace;max-height:430px;overflow-y:auto;margin:0;padding:0;list-style:none}
+.feed li{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:8px;padding:5px 0;border-bottom:1px solid var(--line);animation:in .35s ease-out}
+@keyframes in{from{opacity:0;transform:translateY(-4px)}}
+.feed time{color:var(--mute);white-space:nowrap}
+.k{font-weight:600;white-space:nowrap}.feed span:last-child{overflow-wrap:anywhere}
+.k.platform{color:var(--pl)}.k.experience{color:var(--ex)}.k.orchestrator{color:var(--tw)}
+.bad{color:var(--bad)}.okc{color:var(--ok)}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+code{font:13px "IBM Plex Mono",monospace;overflow-wrap:anywhere}
+@media(max-width:760px){.grid,.cols{grid-template-columns:minmax(0,1fr)}.fig{min-height:250px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Nokshi Air build control</h1>
+    <div class="sub">2 agents · Claude Opus 5.5 · medium effort · orchestrated by the main session</div>
+    <div class="ctrl">
+      <button id="play" aria-pressed="true">Pause</button>
+      <button data-sp="1" aria-pressed="true">1×</button>
+      <button data-sp="4" aria-pressed="false">4×</button>
+      <button data-sp="16" aria-pressed="false">16×</button>
+      <button id="reset">Restart</button>
+      <label class="file">Open status.json<input type="file" id="pick" accept=".json,application/json"></label>
+    </div>
+  </div>
+  <div class="read">
+    <div><span class="chip" id="mode"><span class="dot"></span><span id="modeT">Simulation</span></span><div class="lab" style="margin-top:8px">Phase</div><div style="font-weight:600" id="phaseT">0 Setup</div></div>
+    <div><div class="lab">Elapsed</div><div style="font-weight:600;font-variant-numeric:tabular-nums" id="clock">00:00</div></div>
+    <div><div class="lab">Overall</div><div class="big" id="pct">0%</div></div>
+  </div>
+</header>
+
+<div class="fig" id="fig" role="img" aria-label="Route of build phases with each agent's position"><svg id="route"></svg></div>
+
+<div class="grid">
+  <section class="card agent" id="A-platform"></section>
+  <section class="card agent" id="A-experience"></section>
+</div>
+
+<div class="card tower">
+  <svg width="38" height="44" viewBox="0 0 38 44" aria-hidden="true"><path d="M8 14h22l-3 8H11z" fill="var(--tw)"/><rect x="15" y="22" width="8" height="20" fill="var(--tw)"/><rect x="4" y="41" width="30" height="3" rx="1.5" fill="var(--mute)"/><path d="M12 14l2-6h10l2 6" fill="none" stroke="var(--tw)" stroke-width="2"/></svg>
+  <div><div class="lab">Orchestrator (main session)</div><p id="tw" style="font-weight:600">Reading PLAN.md and CLAUDE.md</p></div>
+</div>
+
+<div class="cols">
+  <section class="card"><h3 id="stripsH">Flight strips: this phase</h3><div id="strips"></div></section>
+  <section class="card"><h3>Live activity</h3><ul class="feed" id="feed" aria-live="polite"></ul></section>
+</div>
+
+<p class="note" id="foot">Simulation of a realistic build. Opened from your project with <code>npx serve . -l 4321</code>, this page reads <code>progress/status.json</code> every 2 seconds and shows your agents' real work instead.</p>
+</div>
+
+<script>
+{
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+const PH=['Setup','Foundation','Search','Seats','Pay & pass','Rest of app','Harden','Launch'];
+const AG={platform:{name:'platform-engineer',c:'var(--pl)'},experience:{name:'experience-engineer',c:'var(--ex)'}};
+
+/* ---------- simulation script: tasks with steps [kind, text] ---------- */
+const T=(owner,title,steps,extra={})=>({owner,title,steps,...extra});
+const SCRIPT=[
+ [T('platform','Next.js + TS strict + tooling',[['read','PLAN.md §3–4'],['bash','pnpm create next-app --ts --app'],['write','tsconfig.json (strict)'],['write','eslint.config.mjs'],['write','vitest.config.ts'],['bash','pnpm lint ✓']]),
+  T('platform','env.ts, Drizzle + Neon, Upstash, AppError',[['write','src/env.ts'],['write','drizzle.config.ts'],['write','src/server/db.ts'],['write','src/server/redis.ts'],['write','src/server/errors.ts'],['test','errors.test.ts · 6 passed']]),
+  T('experience','Tokens, fonts, i18n, tab shell',[['read','src/config/brand.ts'],['write','tailwind.config.ts'],['write','src/i18n/en.ts'],['write','src/i18n/bn.ts'],['write','src/components/TabBar.tsx'],['bash','pnpm typecheck ✓']],{after:0})],
+ [T('platform','Contracts + MSW mocks',[['write','src/contracts/flight.ts'],['write','src/contracts/seat.ts'],['write','src/contracts/booking.ts'],['write','src/mocks/handlers.ts'],['note','contracts frozen · experience unblocked']],{signal:'contracts'}),
+  T('platform','Schema, migrations, seed',[['write','src/server/schema.ts'],['bash','pnpm db:generate'],['bash','pnpm db:migrate ✓ 14 tables'],['write','scripts/seed.ts'],['bash','pnpm db:seed · 8 airports, 1,240 flights']]),
+  T('platform','Auth (Argon2id, sessions)',[['write','src/server/auth.ts'],['write','app/api/auth/[...all]/route.ts'],['test','auth.test.ts · 11 passed']]),
+  T('experience','3D hero + QualityProvider',[['write','src/features/three/QualityProvider.tsx'],['write','src/features/three/HeroScene.tsx'],['write','src/features/three/Clouds.tsx'],['edit','HeroScene.tsx · sky by Dhaka time'],['write','src/features/three/Fallback2D.tsx']],{wait:'contracts'}),
+  T('experience','Login & signup pages',[['write','app/(auth)/login/page.tsx'],['write','app/(auth)/signup/page.tsx'],['test','e2e auth.spec.ts · 440×956 ✓']])],
+ [T('platform','Search API + dynamic pricing',[['write','src/server/pricing.ts'],['test','pricing.test.ts · 18 passed'],['write','app/api/flights/search/route.ts'],['write','src/server/fare-calendar.ts']]),
+  T('experience','Search, fare strip, results',[['write','src/features/search/SearchForm.tsx'],['write','src/features/search/FareStrip.tsx'],['write','src/features/search/Results.tsx'],['write','src/components/States.tsx'],['test','e2e search.spec.ts ✓']])],
+ [T('platform','Seat Score engine',[['write','src/server/seat-score.ts'],['test','seat-score.test.ts · 1 failed (sun side)'],['edit','seat-score.ts · azimuth vs heading'],['test','seat-score.test.ts · 24 passed']]),
+  T('platform','Hold engine + realtime',[['write','src/server/holds.ts'],['write','app/api/holds/route.ts'],['write','src/server/realtime.ts'],['bash','k6 run holds.js · 200 VUs · 0 double bookings']]),
+  T('experience','Cabin fly-through + seat map',[['write','src/features/seat-experience/CabinScene.tsx'],['write','src/features/seat-experience/SeatMap3D.tsx'],['write','src/features/seat-experience/SeatGrid2D.tsx'],['write','src/features/seat-experience/SeatScoreCard.tsx']]),
+  T('experience','Live window view',[['write','src/features/seat-experience/WindowView.tsx'],['edit','WindowView.tsx · cloud direction by side'],['test','e2e seats.spec.ts · race test ✓']])],
+ [T('platform','Bookings + SSLCommerz',[['write','src/server/bookings.ts'],['write','src/server/payments/sslcommerz.ts'],['blocked','needs SSLCZ_STORE_ID sandbox keys'],['write','app/api/payments/ipn/route.ts'],['test','ipn.test.ts · dup, late, mismatch ✓'],['write','vercel.json · 2 crons']]),
+  T('experience','Checkout + boarding pass',[['write','src/features/checkout/Checkout.tsx'],['write','src/features/boarding-pass/Pass.tsx'],['write','src/features/boarding-pass/StoryImage.ts'],['test','e2e pay.spec.ts ✓']])],
+ [T('platform','Trips, change/cancel, profile APIs',[['write','app/api/bookings/[pnr]/route.ts'],['write','src/server/fare-rules.ts'],['test','fare-rules.test.ts · 9 passed']]),
+  T('experience','Trips, Fleet, Routes, Profile',[['write','app/(app)/trips/page.tsx'],['write','app/(app)/fleet/page.tsx'],['write','app/(app)/routes/page.tsx'],['write','app/(app)/profile/page.tsx'],['edit','src/i18n/bn.ts · full pass']])],
+ [T('platform','Security + rate limits',[['write','middleware.ts · CSP, headers'],['write','src/server/ratelimit.ts'],['write','src/server/audit.ts'],['test','security.test.ts · 12 passed']]),
+  T('experience','Perf, a11y, PWA',[['bash','lighthouse mobile · 91 / a11y 98'],['write','public/sw.js · offline passes'],['test','e2e axe · 0 violations']])],
+ [T('platform','Production env on Vercel',[['note','Neon + Upstash linked via Marketplace'],['bash','vercel env pull ✓'],['bash','vercel deploy --prod ✓']]),
+  T('experience','Landing page + OG images',[['write','app/(marketing)/page.tsx'],['write','app/opengraph-image.tsx'],['test','e2e full suite · 64 passed']])]
+];
+
+/* ---------- state shared by sim and live mode ---------- */
+let S, sim, live=false, playing=true, speed=1, timer=null, t0=Date.now(), pausedAt=0;
+function freshSim(){
+  sim={phase:0,idx:{platform:0,experience:0},step:{platform:0,experience:0},signals:{},gate:0,block:0,stats:{platform:{w:0,t:0,c:0},experience:{w:0,t:0,c:0}},files:{platform:[],experience:[]}};
+  S={overall:{percent:0,phase:'0 Setup'},agents:{platform:{state:'idle'},experience:{state:'idle'}},
+     phases:SCRIPT.map((ts,i)=>({id:String(i),name:PH[i],tasks:ts.map((x,j)=>({id:i+'.'+(j+1),owner:x.owner,title:x.title,state:'todo',percent:0,files:[],note:''}))})),
+     log:[],tower:'Reading PLAN.md and CLAUDE.md'};
+  t0=Date.now();
+  logLine('orchestrator','read','PLAN.md, CLAUDE.md · 2 agents ready');
+  logLine('orchestrator','note','Phase 0 split into '+SCRIPT[0].length+' tasks → status.json');
+}
+function logLine(agent,kind,text){S.log.push({t:new Date().toISOString(),agent,kind,text});if(S.log.length>200)S.log.shift()}
+
+function tick(){
+  if(live||!playing||!sim)return;
+  const p=sim.phase; if(p>=SCRIPT.length){return}
+  const ph=S.phases[p];
+  // gate stage
+  if(sim.gate){runGate(p);render();return}
+  let allDone=true;
+  for(const a of ['platform','experience']){
+    const mine=SCRIPT[p].map((x,j)=>[x,j]).filter(([x])=>x.owner===a);
+    const k=sim.idx[a];
+    if(k>=mine.length){S.agents[a].state='done';continue}
+    allDone=false;
+    const [def,j]=mine[k], task=ph.tasks[j];
+    if(def.wait&&!sim.signals[def.wait]){S.agents[a].state='waiting';task.note='waiting on '+def.wait;continue}
+    if(def.after!==undefined&&ph.tasks[def.after].percent<50){S.agents[a].state='waiting';task.note='waiting on app skeleton';continue}
+    const st=def.steps[sim.step[a]];
+    if(st[0]==='blocked'){
+      if(sim.block===0){task.state='blocked';S.agents[a].state='blocked';task.note=st[1];logLine(a,'blocked',st[1]);S.tower='Asking you for SSLCommerz sandbox keys';logLine('orchestrator','note','paused '+AG[a].name+' · asked user for keys');sim.block=1;continue}
+      if(sim.block<4){sim.block++;continue}
+      logLine('orchestrator','note','keys added to .env.local · resuming');S.tower='Keys received, '+AG[a].name+' resumed';sim.block=0;sim.step[a]++;task.state='doing';continue
+    }
+    task.state='doing';task.note='';S.agents[a].state='working';
+    const label=(st[0]==='write'||st[0]==='edit')?st[1]:st[1];
+    logLine(a,st[0],label);
+    if(st[0]==='write'||st[0]==='edit'){sim.stats[a].w++;const f=st[1].split(' ·')[0];task.files=[f,...task.files.filter(x=>x!==f)].slice(0,5);sim.files[a]=[f,...sim.files[a].filter(x=>x!==f)].slice(0,4)}
+    if(st[0]==='test'){const m=st[1].match(/(\d+) passed/);if(m)sim.stats[a].t+=+m[1]}
+    S.agents[a].step=st[0]+' '+label;
+    sim.step[a]++;
+    task.percent=Math.round(sim.step[a]/def.steps.length*100);
+    if(sim.step[a]>=def.steps.length){task.state='done';task.percent=100;sim.stats[a].c++;logLine(a,'note','commit · '+task.title);if(def.signal)sim.signals[def.signal]=1;sim.idx[a]++;sim.step[a]=0}
+  }
+  if(allDone){sim.gate=1;S.tower='Running Phase '+p+' gate';}
+  else if(!sim.block)S.tower='Watching '+PH[p]+' · reviewing diffs as they land';
+  computeOverall();render();
+}
+const GATE=['pnpm lint ✓','pnpm typecheck ✓','pnpm test ✓','pnpm build ✓'];
+function runGate(p){
+  const g=sim.gate-1;
+  if(g<GATE.length){logLine('orchestrator','bash',GATE[g]);sim.gate++;return}
+  logLine('orchestrator','gate','Phase '+p+' '+PH[p]+' gate passed');
+  sim.gate=0;sim.phase++;sim.idx={platform:0,experience:0};sim.step={platform:0,experience:0};
+  if(sim.phase<SCRIPT.length){logLine('orchestrator','note','Phase '+sim.phase+' split into '+SCRIPT[sim.phase].length+' tasks → delegating in parallel');S.tower='Delegating Phase '+sim.phase+' '+PH[sim.phase]}
+  else{S.tower='All 8 gates passed · Definition of Done check';logLine('orchestrator','gate','Build complete · ready for launch review');S.agents.platform.state=S.agents.experience.state='done'}
+  computeOverall();
+}
+function computeOverall(){
+  const all=S.phases.flatMap(p=>p.tasks);const pct=Math.round(all.reduce((s,t)=>s+(+t.percent||0),0)/Math.max(1,all.length));
+  S.overall.percent=pct;const cur=S.phases.find(p=>p.tasks.some(t=>t.state!=='done'));
+  S.overall.phase=cur?cur.id+' '+cur.name:'Complete';
+}
+
+/* ---------- live mode: read progress/status.json ---------- */
+function adopt(json){
+  S={overall:json.overall||{percent:0,phase:''},agents:json.agents||{},phases:(json.phases||[]).map(p=>({id:p.id,name:p.name,tasks:(p.tasks||[])})),log:(json.log||[]).slice(-200),tower:(json.log||[]).filter(l=>l.agent==='orchestrator').slice(-1)[0]?.text||'Watching the agents'};
+  for(const a of ['platform','experience']){S.agents[a]=S.agents[a]||{state:'idle'};const t=S.phases.flatMap(p=>p.tasks).filter(x=>x.owner===a);
+    if(!S.agents[a].step){const last=S.log.filter(l=>l.agent===a).slice(-1)[0];S.agents[a].step=last?last.kind+' '+last.text:''}
+    if(!S.agents[a].state||S.agents[a].state==='idle'){if(t.some(x=>x.state==='blocked'))S.agents[a].state='blocked';else if(t.some(x=>x.state==='doing'))S.agents[a].state='working'}}
+  if(typeof S.overall.percent!=='number')computeOverall();
+}
+async function poll(){
+  try{const r=await fetch('../progress/status.json',{cache:'no-store'});if(!r.ok)throw 0;const j=await r.json();
+    if(!live){live=true;$('mode').classList.add('live');$('modeT').textContent='Live';$('foot').textContent='Live: reading progress/status.json every 2 seconds.';
+      for(const b of document.querySelectorAll('.ctrl button'))b.disabled=true}
+    adopt(j);render();}catch(e){}
+}
+
+/* ---------- rendering ---------- */
+let lastLogLen=-1;
+function agentStats(a){
+  const tasks=S.phases.flatMap(p=>p.tasks).filter(t=>t.owner===a);
+  if(!live&&sim)return {w:sim.stats[a].w,t:sim.stats[a].t,c:sim.stats[a].c,files:sim.files[a],tasks};
+  const logs=S.log.filter(l=>l.agent===a);
+  return {w:logs.filter(l=>l.kind==='write'||l.kind==='edit').length,t:logs.filter(l=>l.kind==='test').length,c:tasks.filter(t=>t.state==='done').length,files:[...new Set(tasks.flatMap(t=>t.files||[]))].slice(0,4),tasks};
+}
+function render(){
+  $('pct').textContent=(S.overall.percent||0)+'%';
+  $('phaseT').textContent=S.overall.phase||'';
+  $('tw').textContent=S.tower||'';
+  for(const a of ['platform','experience']){
+    const st=agentStats(a),cur=st.tasks.find(t=>t.state==='doing'||t.state==='blocked')||st.tasks.find(t=>t.state==='todo')||st.tasks[st.tasks.length-1]||{};
+    const state=S.agents[a]?.state||'idle';
+    $('A-'+a).innerHTML=`<h2><span class="sw" style="background:${AG[a].c}"></span>${esc(AG[a].name)} <span class="model">Opus 5.5 · medium</span><span class="state ${esc(state)}">${esc(state)}</span></h2>
+    <div class="task">${esc(cur.title||'No task yet')}</div>
+    <div class="bar"><i style="width:${+cur.percent||0}%;background:${AG[a].c}"></i></div>
+    <div class="step">${state==='waiting'||state==='blocked'?esc(cur.note||''):'▸ '+esc(S.agents[a]?.step||'')}</div>
+    <div class="stats"><div><b>${st.w}</b><span class="lab">files written</span></div><div><b>${st.t}</b><span class="lab">tests ${live?'runs':'passed'}</span></div><div><b>${st.c}</b><span class="lab">tasks done</span></div></div>
+    <ul class="files">${st.files.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`;
+  }
+  const cur=S.phases.find(p=>p.tasks.some(t=>t.state!=='done'))||S.phases[S.phases.length-1];
+  if(cur){$('stripsH').textContent='Flight strips: Phase '+cur.id+' '+cur.name;
+    $('strips').innerHTML=cur.tasks.map(t=>`<div class="strip"><span class="edge" style="background:${AG[t.owner]?.c||'var(--mute)'}"></span><div><div class="t">${esc(t.title)}</div><div class="m">${esc(AG[t.owner]?.name||t.owner)}${t.note?' · '+esc(t.note):''}</div></div><span class="s ${esc(t.state)}">${esc(t.state)} ${+t.percent||0}%</span></div>`).join('')}
+  if(S.log.length!==lastLogLen||live){lastLogLen=S.log.length;
+    $('feed').innerHTML=S.log.slice(-60).reverse().map(l=>{const d=new Date(l.t);const tm=isNaN(d)?'':d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
+      const cls=l.kind==='blocked'||/fail/.test(l.text)?'bad':(l.kind==='gate'?'okc':'');
+      return `<li><time>${esc(tm)}</time><span class="k ${esc(l.agent)}">${esc(l.agent==='orchestrator'?'tower':l.agent==='platform'?'platform':'experience')}</span><span class="${cls}">${esc(l.kind)} · ${esc(l.text)}</span></li>`}).join('')}
+  drawRoute();
+}
+
+/* ---------- route picture ---------- */
+const svg=$('route');
+function agentPos(a){
+  const n=S.phases.length||8;let pos=0;
+  for(let i=0;i<n;i++){const ts=(S.phases[i]?.tasks||[]).filter(t=>t.owner===a);if(!ts.length){pos=i+1;continue}
+    const f=ts.reduce((s,t)=>s+(+t.percent||0),0)/(ts.length*100);
+    if(f<1){pos=i+f;break}pos=i+1}
+  return Math.min(pos/n,1);
+}
+function drawRoute(){
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;
+  const n=Math.max(S.phases.length,1),narrow=W<520,pad=narrow?26:48,mid=H*0.55,amp=H*0.16;
+  const path=off=>{let d='';for(let i=0;i<=40;i++){const x=pad+(W-2*pad)*i/40,y=mid+off+Math.sin(i/40*Math.PI*2)*amp;d+=(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)}return d};
+  let h=`<defs><pattern id="g" width="28" height="28" patternUnits="userSpaceOnUse"><path d="M28 0H0V28" fill="none" stroke="var(--line)" stroke-width="1" opacity=".6"/></pattern></defs><rect width="${W}" height="${H}" fill="url(#g)"/>`;
+  for(let r=1;r<=3;r++)h+=`<circle cx="${W/2}" cy="${mid}" r="${Math.min(W,H*2.2)*r/7}" fill="none" stroke="var(--line)" stroke-dasharray="2 6"/>`;
+  h+=`<path id="lp" d="${path(-14)}" fill="none" stroke="var(--pl)" stroke-width="2" opacity=".35"/><path id="le" d="${path(14)}" fill="none" stroke="var(--ex)" stroke-width="2" opacity=".35"/><path id="lc" d="${path(0)}" fill="none" stroke="var(--mute)" stroke-width="1" stroke-dasharray="3 5"/>`;
+  svg.innerHTML=h;
+  const lc=svg.querySelector('#lc'),L=lc.getTotalLength();
+  let w='';
+  for(let i=0;i<n;i++){const p=lc.getPointAtLength(L*(i+0.5)/n),ph=S.phases[i],done=ph&&ph.tasks.length&&ph.tasks.every(t=>t.state==='done');
+    const act=ph&&!done&&ph.tasks.some(t=>t.state!=='todo');
+    w+=`<g><path d="M${p.x} ${p.y-9}L${p.x+9} ${p.y}L${p.x} ${p.y+9}L${p.x-9} ${p.y}Z" fill="${done?'var(--ok)':act?'var(--panel)':'var(--bg)'}" stroke="${done?'var(--ok)':act?'var(--ink)':'var(--mute)'}" stroke-width="2"/>`;
+    const up=i%2===0,ty=up?p.y-amp*0.55-18:p.y+amp*0.55+28;
+    w+=`<text x="${p.x}" y="${ty}" text-anchor="middle" font-size="${narrow?11:13}" font-weight="600" fill="var(--ink)">P${esc(ph?.id??i)}</text>`;
+    if(!narrow)w+=`<text x="${p.x}" y="${ty+15}" text-anchor="middle" font-size="12" fill="var(--mute)">${esc(ph?.name||'')}</text>`;
+    w+='</g>'}
+  const plane=(id,a,col)=>{const el=svg.querySelector(id),l=el.getTotalLength(),f=agentPos(a),q=el.getPointAtLength(Math.max(0.1,l*f)),q2=el.getPointAtLength(Math.min(l,l*f+2)),q0=el.getPointAtLength(Math.max(0,l*f-2));
+    const ang=Math.atan2(q2.y-q0.y,q2.x-q0.x)*180/Math.PI;const trail=`<path d="${el.getAttribute('d')}" fill="none" stroke="${col}" stroke-width="3" stroke-dasharray="${l*f} ${l}" stroke-linecap="round"/>`;
+    const st=S.agents[a]?.state;const ring=st==='working'?`<circle r="16" fill="${col}" opacity=".18"><animate attributeName="r" values="12;22;12" dur="1.6s" repeatCount="indefinite"/></circle>`:st==='blocked'?`<circle r="17" fill="none" stroke="var(--bad)" stroke-width="2"/>`:'';
+    return trail+`<g transform="translate(${q.x} ${q.y}) rotate(${ang})">${ring}<path d="M11 0L4 -1.6L-1 -9H-3.5L-1 -1.6H-7L-9.5 -4.5H-11L-9.5 0L-11 4.5H-9.5L-7 1.6H-1L-3.5 9H-1L4 1.6Z" fill="${col}" stroke="var(--panel)" stroke-width="1"/></g>`};
+  w+=plane('#lp','platform','var(--pl)')+plane('#le','experience','var(--ex)');
+  w+=`<g font-size="12" font-weight="600"><rect x="12" y="12" width="10" height="10" rx="2" fill="var(--pl)"/><text x="28" y="21" fill="var(--ink)">platform</text><rect x="${narrow?92:100}" y="12" width="10" height="10" rx="2" fill="var(--ex)"/><text x="${narrow?108:116}" y="21" fill="var(--ink)">experience</text></g>`;
+  svg.insertAdjacentHTML('beforeend',w);
+}
+const ro=new ResizeObserver(drawRoute);ro.observe(svg);
+
+/* ---------- controls ---------- */
+function schedule(){clearInterval(timer);timer=setInterval(tick,1500/speed)}
+$('play').addEventListener('click',()=>{playing=!playing;$('play').textContent=playing?'Pause':'Play';$('play').setAttribute('aria-pressed',playing)});
+for(const b of document.querySelectorAll('[data-sp]'))b.addEventListener('click',()=>{speed=+b.dataset.sp;for(const x of document.querySelectorAll('[data-sp]'))x.setAttribute('aria-pressed',x===b);schedule()});
+$('reset').addEventListener('click',()=>{freshSim();lastLogLen=-1;render()});
+$('pick').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{const j=JSON.parse(await f.text());playing=false;$('play').textContent='Play';$('play').setAttribute('aria-pressed','false');adopt(j);sim=null;$('modeT').textContent='Snapshot';$('foot').textContent='Showing a snapshot of '+f.name+'. Press Restart to return to the simulation.';render()}catch(err){$('foot').textContent='That file is not valid JSON.'}});
+setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('clock').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},1000);
+
+freshSim();render();schedule();
+poll();setInterval(()=>{if(live||location.protocol.startsWith('http'))poll()},2000);
+const _reset=$('reset');_reset.addEventListener('click',()=>{if(!sim)freshSim();$('modeT').textContent='Simulation';playing=true;$('play').textContent='Pause';$('play').setAttribute('aria-pressed','true')});
+}
+</script>
+</body>
+</html>
