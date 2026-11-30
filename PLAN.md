@@ -22,7 +22,7 @@ Fleet realism (public data, Nov 2026): domestic Bangladesh flying uses mainly **
 | **TP-72** | ATR 72-600-class turboprop | 2-2, all economy |
 | **JET-189** | 737-800-class narrowbody | 3-3, with a 2-row business cabin |
 
-Seat capacity is always computed from the layout, never hard-coded; type codes are names, not seat counts. Each aircraft takes a **livery** (texture + primary and secondary colours) from `src/config/liveries/`. The product ships three original nokshi-style demo liveries; real airline liveries may only be added with written permission from that airline. Do not use any airline's copyrighted 3D model files.
+Layouts: TP-78 is 19 rows × 4 plus a 2-seat row 20 (78); TP-72 is 18 rows × 4 (72); JET-189 is 2 business rows in 2-2 plus rows 3–31 in 3-3 (182). Seat capacity is always computed from the layout, never hard-coded. `JET-189` is a type code only: never display "189" to users. Each aircraft takes a **livery** (texture + primary and secondary colours) from `src/config/liveries/`. The product ships three original nokshi-style demo liveries; real airline liveries may only be added with written permission from that airline. Do not use any airline's copyrighted 3D model files.
 
 > **Note:** Taking real bookings for a real airline also requires that airline's inventory API or GDS/NDC access, a payment merchant account (trade licence, bank account) and CAAB compliance. Until a carrier signs, the product runs with **its own demo inventory** (fully working, but with simulated flights).
 

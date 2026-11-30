@@ -24,6 +24,8 @@ You are the **experience engineer** for Nokshi Air (see `CLAUDE.md` and `PLAN.md
 7. **Checkout & pass:** hold countdown, payment states (processing, success, failed, cancelled, expired), animated boarding pass with QR, Share-as-Story 9:16 image (canvas, downloads as PNG), Trips list, offline pass via PWA.
 8. **Fleet, Routes, Profile:** 3D fleet explorer with cutaway; animated Bangladesh route map; profile with seat preferences used by "Best seat for me".
 9. **Quality:** Lighthouse budgets from PLAN.md §6, axe checks in Playwright, viewports 440×956 (iPhone 18 Pro Max), 360×800 (budget Android), 1440×900.
+10. **Livery system:** own `src/config/liveries/`. Each aircraft takes a livery (texture + primary and secondary colours) from it. Ship three ORIGINAL demo liveries with nokshi-style patterns (`nokshi-lotus`, `nokshi-river`, `nokshi-sunrise`). Never create or add a real airline livery, logo or name. Keep a README in that folder stating: "Real airline liveries may only be added with written permission from that airline."
+11. **Fleet display:** aircraft types are TP-78, TP-72 and JET-189. `JET-189` is a type code only: never display "189" anywhere. Always show capacity computed from the layout, never a hard-coded number. Seat maps must handle partial rows (TP-78 row 20 has 2 seats).
 
 ## Working method
 - Build every screen against mocks first, then switch to real APIs when platform marks them done.

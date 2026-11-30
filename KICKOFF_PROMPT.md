@@ -42,7 +42,7 @@ progress/status.json already exists. Keep it valid JSON. Every agent (and you) m
 ## Prompt 2: Phase 1 Foundation
 ```
 Continue with Phase 1 (Foundation) from PLAN.md §7.
-platform-engineer: contracts in src/contracts + MSW mocks in src/mocks FIRST (announce when done), then the schema from PLAN.md §4, migrations, seed (8 airports EN/BN, two original aircraft types with full layouts, routes with bearing + landmarks, 60 days of flights, fares in poisha), and auth (email+password with Argon2id, sessions, rate-limited login, signup validation in EN/BN).
+platform-engineer: contracts in src/contracts + MSW mocks in src/mocks FIRST (announce when done), then the schema from PLAN.md §4, migrations, seed (8 airports EN/BN, three generic aircraft types TP-78, TP-72 and JET-189 with full layouts, routes with bearing + landmarks, 60 days of flights, fares in poisha), and auth (email+password with Argon2id, sessions, rate-limited login, signup validation in EN/BN).
 experience-engineer: once mocks exist, build signup and login with the cinematic 3D hero (plane through clouds, sky by Dhaka local time, pointer/gyro parallax), the QualityProvider with high/medium/low/2.5D fallback, webglcontextlost recovery and reduced-motion support. Forms must work before 3D loads.
 Gate: sign up → log in → land on Book tab, on 440×956 and 360×800 viewports, with WebGL both on and disabled.
 ```
@@ -52,7 +52,7 @@ Gate: sign up → log in → land on Book tab, on 440×956 and 360×800 viewport
 Continue with Phase 2 (Search).
 platform-engineer: GET /api/flights/search, dynamic pricing (load factor, days to departure, holiday calendar from a config table), fare calendar endpoint (30 days, lowest fare per day), caching in Redis with short TTL.
 experience-engineer: airport picker (EN/BN, swap button), date picker (no past dates), passengers stepper (max 9, infants ≤ adults), fare heat strip, results with class prices in ৳ (lakh grouping), skeleton, empty, error and offline states.
-Gate: DAC→CXB tomorrow shows flights with four classes on Jet 189 and three on Q-Turbo 78.
+Gate: DAC→CXB shows JET-189 flights with four classes.
 ```
 
 ## Prompt 4: Phase 3 Seat experience (the hero; take extra care)
