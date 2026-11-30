@@ -9,6 +9,7 @@ import {
 
 import { bookingPrice, infantFarePoisha } from '@/config/booking-price';
 import { BASE_POISHA } from '@/config/fares';
+import { applyPromo } from '@/config/promo';
 import { flightSummary, priceFor } from '../data/flights';
 import { persist, publishSeatEvent, state } from '../db';
 import { invalid, json, mock, MockError, readBody, readIdempotencyKey, requireUser } from '../http';
@@ -61,10 +62,9 @@ export const bookingHandlers = [
         const classCode = seatClass(p.seatNo);
         return classCode ? [priceFor(flight, classCode, now)] : [];
       });
-      const price = bookingPrice(
-        seated,
-        input.passengers.length - seated.length,
-        infantFarePoisha(BASE_POISHA.LITE),
+      const price = applyPromo(
+        bookingPrice(seated, input.passengers.length - seated.length, infantFarePoisha(BASE_POISHA.LITE)),
+        input.promoCode,
       );
       const booking: Booking = {
         id: crypto.randomUUID(),

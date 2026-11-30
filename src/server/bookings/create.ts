@@ -8,6 +8,7 @@ import { createHash, randomInt } from 'node:crypto';
 
 import { and, eq } from 'drizzle-orm';
 
+import { applyPromo, normalizePromo, promoCodeOf } from '../../config/promo';
 import { isBookable } from '../../config/search-results';
 import { audit } from '../audit';
 import { onDb, uniqueViolation } from '../db/guard';
@@ -47,6 +48,8 @@ function fingerprint(input: BookingInput, documentKey: () => string): string {
       p.document?.number ?? null,
       p.seatNo ?? null,
     ]),
+    // Appended only when present, so requests without a code keep their earlier fingerprint.
+    ...(input.promoCode ? [normalizePromo(input.promoCode)] : []),
   ]);
   // Document numbers are low-entropy: their fingerprint must be keyed.
   return input.passengers.some((p) => p.document)
@@ -119,7 +122,10 @@ export async function createBooking(
       classCode: classCode ?? ('LITE' as const),
     };
   });
-  const { price, fares } = priceTravellers(data, now, drafts);
+  const priced = priceTravellers(data, now, drafts);
+  const { fares } = priced;
+  // The promo discount comes off the booking total; each traveller's fare stays undiscounted.
+  const price = applyPromo(priced.price, input.promoCode);
   const travellers = drafts.map((t, i) => ({ ...t, farePoisha: fares[i] ?? null }));
 
   const insert = (pnr: string) =>
@@ -157,7 +163,7 @@ export async function createBooking(
         action: 'booking.created',
         entity: 'booking',
         entityId: row.id,
-        data: { flightId, seatNos, totalPoisha: price.totalPoisha },
+        data: { flightId, seatNos, totalPoisha: price.totalPoisha, promo: promoCodeOf(price.lines) },
       });
       return row;
     });

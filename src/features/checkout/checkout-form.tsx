@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { buttonClass } from '@/components/ui/button-styles';
 import { bookingPrice, infantFarePoisha } from '@/config/booking-price';
 import { BASE_POISHA } from '@/config/fares';
+import { applyPromo } from '@/config/promo';
 import { MeResponseSchema } from '@/contracts/auth';
 import { BookingSchema, type Booking, type CreateBookingRequest } from '@/contracts/booking';
 import type { FlightDetail } from '@/contracts/flight';
@@ -28,6 +29,7 @@ import {
   type PassengerDraft,
 } from './passenger-model';
 import { PriceSummary } from './price-summary';
+import { PromoField } from './promo-field';
 import { problemText } from './problem-text';
 
 export function CheckoutForm({
@@ -57,6 +59,7 @@ export function CheckoutForm({
   const [errors, setErrors] = useState<FormErrors>({});
   const [failure, setFailure] = useState<ApiFailure | null>(null);
   const [busy, setBusy] = useState(false);
+  const [promo, setPromo] = useState<string | null>(null);
   // The same body keeps its key, so a retried request returns the same booking.
   const attempt = useRef<{ body: string; key: string } | null>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -83,11 +86,12 @@ export function CheckoutForm({
   const seated = passengers.filter((p) => p.seatNo !== null);
   const infants = passengers.length - seated.length;
   const adults = passengers.filter((p) => p.type === 'ADT').length;
-  const estimate = bookingPrice(
+  const undiscounted = bookingPrice(
     hold.seats.flatMap((s) => flight.fares.find((f) => f.classCode === s.classCode)?.adult ?? []),
     infants,
     infantFarePoisha(BASE_POISHA.LITE),
   );
+  const estimate = applyPromo(undiscounted, promo);
   const update = (next: PassengerDraft) => {
     setPassengers((list) => list.map((p) => (p.id === next.id ? next : p)));
   };
@@ -102,7 +106,7 @@ export function CheckoutForm({
     });
     setErrors(checked.errors);
     if (!checked.request) return;
-    await send(checked.request);
+    await send(promo ? { ...checked.request, promoCode: promo } : checked.request);
   }
 
   async function send(request: CreateBookingRequest) {
@@ -262,6 +266,16 @@ export function CheckoutForm({
           }}
         />
       </section>
+
+      <PromoField
+        applied={promo}
+        totalPoisha={undiscounted.totalPoisha}
+        serverError={messageFor('promoCode')}
+        onApply={(code) => {
+          setPromo(code);
+          setErrors((all) => Object.fromEntries(Object.entries(all).filter(([path]) => path !== 'promoCode')));
+        }}
+      />
 
       <PriceSummary lines={estimate.lines} totalPoisha={estimate.totalPoisha} note={copy.price.estimate} />
 

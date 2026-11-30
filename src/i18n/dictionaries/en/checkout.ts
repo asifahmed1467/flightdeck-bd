@@ -50,6 +50,20 @@ export const checkout = {
     heading: 'Price',
     total: 'Total',
     estimate: 'The exact total is confirmed on the next step, before you pay.',
+    was: 'Was {amount}',
+    saved: 'You save {amount}',
+  },
+  promo: {
+    heading: 'Promo code',
+    label: 'Have a promo code?',
+    placeholder: 'Enter code',
+    apply: 'Apply',
+    remove: 'Remove',
+    applied: 'Code {code} applied',
+    off: 'Off',
+    saving: 'You save {amount} on this booking',
+    invalid: 'This code is not valid. Check it and try again.',
+    empty: 'Enter a promo code first.',
   },
   review: 'Review and pay',
   creating: 'Saving your booking',
@@ -89,6 +103,7 @@ export const checkout = {
     'auth.email.invalid': 'Enter a valid email address.',
     'auth.email.tooLong': 'The email address is too long.',
     'seat.seatNo.invalid': 'The seats do not match your hold. Choose seats again.',
+    'promo.code.invalid': 'This promo code is not valid. Remove it or try another.',
   },
 } as const;
 

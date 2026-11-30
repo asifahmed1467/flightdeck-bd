@@ -16,6 +16,7 @@ import {
   LiveryIdSchema,
   LocalizedTextSchema,
   PoishaSchema,
+  SignedPoishaSchema,
   TailSchema,
 } from './common';
 
@@ -147,11 +148,14 @@ export const FareClassSchema = z.object({
 });
 export type FareClass = z.infer<typeof FareClassSchema>;
 
-/** One price line. Taxes and fees are configured by admin, never hard-coded in the UI. */
+/**
+ * One price line. Taxes and fees are configured by admin, never hard-coded in the UI.
+ * Discounts (code PROMO_*) are the only lines with a negative amount.
+ */
 export const PriceLineSchema = z.object({
-  code: z.string().regex(/^[A-Z0-9_]{2,24}$/), // e.g. BASE, TRAVEL_TAX, AIRPORT_FEE
+  code: z.string().regex(/^[A-Z0-9_]{2,24}$/), // e.g. BASE, TRAVEL_TAX, AIRPORT_FEE, PROMO_ASIF
   label: LocalizedTextSchema,
-  amountPoisha: PoishaSchema,
+  amountPoisha: SignedPoishaSchema,
 });
 export type PriceLine = z.infer<typeof PriceLineSchema>;
 

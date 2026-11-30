@@ -1382,6 +1382,18 @@
       "agent": "orchestrator",
       "kind": "test",
       "text": "final pass: pnpm build exit 0"
+    },
+    {
+      "t": "2026-11-30T17:42:59.465Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "Contract change (owner-approved): PriceLine.amountPoisha is now signed so PROMO_* discount lines can be negative; CreateBookingRequest gains optional promoCode (only ASIF, 10% off), validated by issue promo.code.invalid."
+    },
+    {
+      "t": "2026-11-30T17:42:59.465Z",
+      "agent": "orchestrator",
+      "kind": "edit",
+      "text": "Promo code at checkout applied server-side at booking creation (and kept on trip change); new navy/orange palette; landing hero redesigned around the route network map."
     }
   ]
 }

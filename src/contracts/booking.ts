@@ -11,6 +11,8 @@
  */
 import { z } from 'zod';
 
+import { findPromo } from '../config/promo';
+
 import {
   BdPhoneSchema,
   CabinClassSchema,
@@ -77,6 +79,13 @@ export const CreateBookingRequestSchema = z.object({
     email: EmailSchema,
     phone: BdPhoneSchema('contact.phone.invalid'),
   }),
+  /** Optional promo code; the server applies its discount. Unknown codes are refused. */
+  promoCode: z
+    .string()
+    .trim()
+    .max(20, issue('promo.code.invalid'))
+    .refine((code) => findPromo(code) !== null, issue('promo.code.invalid'))
+    .optional(),
 });
 export type CreateBookingRequest = z.input<typeof CreateBookingRequestSchema>;
 

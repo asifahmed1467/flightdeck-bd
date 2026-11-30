@@ -5,6 +5,19 @@ export const landing = {
     'Domestic flights across Bangladesh. Walk into the cabin in 3D, check the view from your window, then pay in taka.',
   cta: 'Preview your seat',
   book: 'Book a flight',
+  eyebrow: 'Domestic flights across Bangladesh',
+  network: '{count} airports · non-stop from Dhaka',
+  highlights: {
+    seat: { title: '3D seat preview', body: 'Walk the cabin and pick your exact seat.' },
+    view: { title: 'Window view', body: 'Know the sun side and sights before you fly.' },
+    pay: { title: 'Pay in taka', body: 'bKash, Nagad, Rocket or card.' },
+  },
+  sample: { route: 'Sample pass', score: 'Seat Score {score}' },
+  stepsIntro: 'From search to boarding pass in four simple steps.',
+  closing: {
+    title: 'Your next window seat is waiting',
+    body: 'Compare fares across the month, choose the seat you like and keep your boarding pass on your phone.',
+  },
   stepsTitle: 'How it works',
   steps: {
     search: {

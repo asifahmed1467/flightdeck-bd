@@ -6,13 +6,6 @@ import { CloudLayer } from './cloud-layer';
 
 /** Fixed star field (percent positions) so server and client render the same. */
 const STARS = Array.from({ length: 40 }, (_, i) => ({ x: (i * 37 + 11) % 100, y: (i * 53 + 7) % 46 }));
-/** Fixed light motes, same on server and client. */
-const SPARKS = Array.from({ length: 14 }, (_, i) => ({
-  x: (i * 29 + 5) % 97,
-  y: 40 + ((i * 41) % 55),
-  delay: (i * 0.9) % 7,
-  duration: 6 + (i % 4) * 1.5,
-}));
 
 /** Layers drift by --px / --py (set by the parent from pointer or tilt). */
 const drift = (depth: number) => ({
@@ -48,43 +41,17 @@ export function HeroPoster({ phase, liveryId }: { phase: SkyPhase; liveryId: Liv
           ))
         : null}
 
-      {/* Slow aurora of brand light washing over the sky. */}
-      <div
-        className="hero-aurora pointer-events-none absolute -inset-1/4 opacity-60 mix-blend-soft-light motion-safe:animate-aurora"
-      />
-
-      {/* Sun or moon, with slowly turning rays. */}
+      {/* Sun or moon. */}
       <span
-        className="absolute size-20 md:size-28"
+        className="absolute size-20 rounded-full md:size-28"
         style={{
           left: `${50 + sky.sunAzimuth * 0.8}%`,
           top: `${52 - sky.sunElevation * 0.75}%`,
+          background: sky.sun,
+          boxShadow: `0 0 80px 36px ${sky.sun}55`,
           ...drift(3),
         }}
-      >
-        <span
-          className="hero-rays absolute -inset-[180%] rounded-full opacity-50 motion-safe:animate-sun-rays"
-          style={{ ['--sun' as string]: sky.sun }}
-        />
-        <span
-          className="absolute inset-0 rounded-full motion-safe:animate-sun-pulse"
-          style={{ background: sky.sun, boxShadow: `0 0 80px 36px ${sky.sun}55` }}
-        />
-      </span>
-
-      {/* Drifting motes of light. */}
-      {SPARKS.map((spark) => (
-        <span
-          key={spark.x}
-          className="hero-spark absolute size-1.5 rounded-full opacity-0 motion-safe:animate-float-up"
-          style={{
-            left: `${spark.x}%`,
-            top: `${spark.y}%`,
-            animationDelay: `${spark.delay}s`,
-            animationDuration: `${spark.duration}s`,
-          }}
-        />
-      ))}
+      />
 
       {/* At altitude: only sky and cloud, far layers first. */}
       <CloudLayer

@@ -16,17 +16,17 @@ import type { LiveryId } from './liveries/types';
 export type Hex = `#${string}`;
 
 export interface BrandColors {
-  /** Deep sky blue: primary actions, active navigation. */
+  /** Deep aviation navy: primary actions, active navigation. */
   primary: Hex;
   /** Darker primary for hover/pressed states and dense text on light surfaces. */
   primaryStrong: Hex;
   /** Text and icons placed on `primary`. */
   onPrimary: Hex;
-  /** Sunset magenta accent: highlights, focus rings, important badges. */
+  /** Burnt-orange accent: key calls to action, focus rings, important badges. */
   accent: Hex;
   /** Text and icons placed on `accent`. */
   onAccent: Hex;
-  /** Cool white page background. */
+  /** Light cool-grey page background. */
   surface: Hex;
   /** Cards and bars that sit on the page background. */
   surfaceRaised: Hex;
@@ -38,7 +38,7 @@ export interface BrandColors {
   inkMuted: Hex;
   /** Hairlines and dividers (decorative, not used for text). */
   line: Hex;
-  /** Marigold kantha thread: decorative stitches only, never text. */
+  /** Gold kantha thread: decorative stitches only, never text. */
   thread: Hex;
   success: Hex;
   warning: Hex;
@@ -73,21 +73,21 @@ export const brand = {
   name: { en: 'ASIF AIR', bn: 'আসিফ এয়ার' },
   code: 'ASF',
   colors: {
-    primary: '#1d3fa8',
-    primaryStrong: '#142a72',
+    primary: '#0b4a8f',
+    primaryStrong: '#072f5f',
     onPrimary: '#ffffff',
-    accent: '#c2255c',
+    accent: '#c2410c',
     onAccent: '#ffffff',
-    surface: '#d6e8ff',
-    surfaceRaised: '#f2f7ff',
-    surfaceSunken: '#c8ddfb',
-    ink: '#101936',
-    inkMuted: '#39466b',
-    line: '#b4ccf0',
-    thread: '#f08c00',
-    success: '#146c43',
-    warning: '#7a4d00',
-    danger: '#b42318',
+    surface: '#f3f6fa',
+    surfaceRaised: '#ffffff',
+    surfaceSunken: '#e7edf5',
+    ink: '#0b1730',
+    inkMuted: '#4a5670',
+    line: '#d5dde8',
+    thread: '#e0a526',
+    success: '#147a3e',
+    warning: '#8a4b08',
+    danger: '#b91c1c',
   },
   defaultLivery: 'nokshi-river',
   pattern: { stitch: 7, gap: 5, weight: 2 },

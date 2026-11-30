@@ -50,6 +50,20 @@ export const checkout = {
     heading: 'মূল্য',
     total: 'মোট',
     estimate: 'পরিশোধের আগে পরের ধাপে সঠিক মোট নিশ্চিত করা হবে।',
+    was: 'আগে ছিল {amount}',
+    saved: 'আপনার সাশ্রয় {amount}',
+  },
+  promo: {
+    heading: 'প্রোমো কোড',
+    label: 'প্রোমো কোড আছে?',
+    placeholder: 'কোড লিখুন',
+    apply: 'প্রয়োগ করুন',
+    remove: 'সরান',
+    applied: '{code} কোড প্রয়োগ হয়েছে',
+    off: 'ছাড়',
+    saving: 'এই বুকিংয়ে আপনার সাশ্রয় {amount}',
+    invalid: 'এই কোডটি সঠিক নয়। যাচাই করে আবার চেষ্টা করুন।',
+    empty: 'আগে একটি প্রোমো কোড লিখুন।',
   },
   review: 'যাচাই করে পরিশোধ করুন',
   creating: 'আপনার বুকিং সংরক্ষণ হচ্ছে',
@@ -89,6 +103,7 @@ export const checkout = {
     'auth.email.invalid': 'সঠিক ইমেইল ঠিকানা দিন।',
     'auth.email.tooLong': 'ইমেইল ঠিকানাটি অনেক বড়।',
     'seat.seatNo.invalid': 'আসনগুলো আপনার ধরে রাখা আসনের সঙ্গে মিলছে না। আবার বেছে নিন।',
+    'promo.code.invalid': 'এই প্রোমো কোডটি সঠিক নয়। সরিয়ে দিন বা অন্য কোড দিন।',
   },
 } as const;
 

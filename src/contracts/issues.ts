@@ -30,6 +30,7 @@ export const ISSUE_KEYS = [
   'hold.seats.min',
   'hold.seats.max',
   'idempotencyKey.invalid',
+  'promo.code.invalid',
 ] as const;
 
 export type IssueKey = (typeof ISSUE_KEYS)[number];

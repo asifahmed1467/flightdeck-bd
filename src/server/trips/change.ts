@@ -8,6 +8,7 @@ import { and, eq } from 'drizzle-orm';
 import type { z } from 'zod';
 
 import { changeTerms } from '../../config/fare-rules';
+import { applyPromo, promoCodeOf } from '../../config/promo';
 import { isBookable } from '../../config/search-results';
 import type {
   ChangeBookingRequestSchema,
@@ -81,7 +82,10 @@ async function plan(deps: BookingSeatDeps, row: BookingRow, input: QuoteInput) {
     const seatNo = chosen.get(p.id) ?? null;
     return { id: p.id, seatNo, classCode: (seatNo ? classes.get(seatNo) : undefined) ?? p.classCode };
   });
-  const { price, fares } = priceTravellers(to, now, moved);
+  const priced = priceTravellers(to, now, moved);
+  const { fares } = priced;
+  // A promo used at booking still applies to the new flight's price.
+  const price = applyPromo(priced.price, promoCodeOf(row.priceLines));
   const terms = changeTerms({
     rules,
     travellers,
