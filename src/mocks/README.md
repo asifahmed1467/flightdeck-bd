@@ -39,6 +39,9 @@ If the worker fails to start, `startMocking()` rejects: render the error state.
 - Flights exist from today for 60 days. DAC-CGP and DAC-CXB (both ways) use the jet.
 - Payment: `redirectUrl` is a dead address. When mocking, go to
   `/book/result?pnr=<pnr>&outcome=success` instead; the second status poll settles.
+- Like the server: a failed payment leaves the booking `PENDING_PAYMENT` (retry with a new
+  Idempotency-Key until `payBy`), only unpaid bookings can be cancelled, and a hold that became a
+  booking no longer appears in `GET /api/holds`.
 - There is no realtime server: subscribe with `mockControls.onSeatEvent(listener)`.
 
 ## Controls (`window.__nokshiMocks`, or `mockControls` in tests)

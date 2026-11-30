@@ -7,7 +7,8 @@ import {
   type Booking,
 } from '@/contracts/booking';
 
-import { adultPrice } from '@/config/fares';
+import { bookingPrice, infantFarePoisha } from '@/config/booking-price';
+import { BASE_POISHA } from '@/config/fares';
 import { flightSummary, priceFor } from '../data/flights';
 import { persist, publishSeatEvent, state } from '../db';
 import { invalid, json, mock, MockError, readBody, readIdempotencyKey, requireUser } from '../http';
@@ -56,16 +57,15 @@ export const bookingHandlers = [
       const flight = requireFlight(hold.flightId);
       const seatClass = (seatNo: string | undefined) =>
         hold.seats.find((s) => s.seatNo === seatNo)?.classCode;
-      // Infants (no seat) pay 10% of the base Lite fare and no taxes in this mock.
-      const prices = input.passengers.map((p) => {
+      const seated = input.passengers.flatMap((p) => {
         const classCode = seatClass(p.seatNo);
-        return classCode ? priceFor(flight, classCode, now) : { ...adultPrice('LITE', 10), taxes: [] };
+        return classCode ? [priceFor(flight, classCode, now)] : [];
       });
-      const base = prices.reduce((sum, p) => sum + p.basePoisha, 0);
-      const taxes = adultPrice('LITE', 100).taxes.map((tax) => ({
-        ...tax,
-        amountPoisha: tax.amountPoisha * seatNos.length,
-      }));
+      const price = bookingPrice(
+        seated,
+        input.passengers.length - seated.length,
+        infantFarePoisha(BASE_POISHA.LITE),
+      );
       const booking: Booking = {
         id: crypto.randomUUID(),
         pnr: makePnr(),
@@ -79,11 +79,7 @@ export const bookingHandlers = [
           classCode: seatClass(p.seatNo) ?? 'LITE',
           documentMasked: p.document ? `${p.document.type} ••••${p.document.number.slice(-4)}` : null,
         })),
-        price: {
-          lines: [{ code: 'BASE', label: { en: 'Base fare', bn: 'মূল ভাড়া' }, amountPoisha: base }, ...taxes],
-          totalPoisha: taxes.reduce((sum, t) => sum + t.amountPoisha, base),
-          currency: 'BDT',
-        },
+        price,
         payBy: hold.expiresAt,
         createdAt: now.toISOString(),
       };
@@ -112,7 +108,8 @@ export const bookingHandlers = [
     '*/api/bookings/:pnr',
     mock(({ params }) => {
       const entry = requireBooking(params['pnr']);
-      if (['CANCELLED', 'EXPIRED'].includes(entry.booking.status)) throw new MockError('INVALID_STATE');
+      // Only unpaid bookings can be cancelled (no refunds yet).
+      if (!['HELD', 'PENDING_PAYMENT'].includes(entry.booking.status)) throw new MockError('INVALID_STATE');
       entry.booking = { ...entry.booking, status: 'CANCELLED', payBy: null };
       state.holds = state.holds.filter((h) => h.holdId !== entry.holdId);
       persist();

@@ -124,7 +124,7 @@ export function createHoldHandlers(deps: HoldDeps) {
     try {
       const refused = await lockSeats(store, holdId, wanted);
       if (refused.length > 0) throw await seatTaken(data, refused);
-      await deps.expireBookings?.({ flightId }, SWEEP_AFTER_HOLD * 2);
+      await read(async () => deps.expireBookings?.({ flightId }, SWEEP_AFTER_HOLD * 2));
       // Checked after locking, so a sale that finished meanwhile is not missed.
       const sold = await read((db) => loadSoldSeats(db, flightId, seatNos));
       if (sold.length > 0) throw await seatTaken(data, sold);

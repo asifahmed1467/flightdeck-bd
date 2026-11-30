@@ -22,6 +22,8 @@ import {
 } from '../http';
 import { requireFlight, seatMap } from './flights';
 
+const isBooked = (holdId: string) => state.bookings.some((b) => b.holdId === holdId);
+
 export const holdHandlers = [
   http.post(
     '*/api/holds',
@@ -79,7 +81,9 @@ export const holdHandlers = [
     '*/api/holds',
     mock(() => {
       const { user } = requireUser();
-      return json(HoldsResponseSchema, { holds: state.holds.filter((h) => h.userId === user.id) });
+      return json(HoldsResponseSchema, {
+        holds: state.holds.filter((h) => h.userId === user.id && !isBooked(h.holdId)),
+      });
     }),
   ),
   http.delete(
@@ -87,7 +91,8 @@ export const holdHandlers = [
     mock(({ params }) => {
       const { user } = requireUser();
       const hold = state.holds.find((h) => h.holdId === params['holdId'] && h.userId === user.id);
-      if (hold) {
+      // A hold that became a booking is released by cancelling the booking.
+      if (hold && !isBooked(hold.holdId)) {
         state.holds = state.holds.filter((h) => h !== hold);
         persist();
         publishSeatEvent('seat.released', hold.flightId, seatNosOf(hold), hold.holdId);

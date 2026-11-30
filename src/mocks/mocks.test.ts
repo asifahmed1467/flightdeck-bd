@@ -234,14 +234,14 @@ describe('booking mocks', () => {
     return { booking, settled: await ok(PaymentStatusResponseSchema, status) };
   }
 
-  it('books, pays, issues a boarding pass and cancels', async () => {
+  it('books, pays and issues a boarding pass; a paid booking cannot be cancelled', async () => {
     const { booking, settled } = await book();
     expect(settled).toMatchObject({ final: true, bookingStatus: 'CONFIRMED' });
     await ok(BoardingPassResponseSchema, `/api/boarding-pass/${booking.pnr}`);
     await ok(BookingSchema, `/api/bookings/${booking.pnr}`);
     expect((await ok(BookingsResponseSchema, '/api/bookings')).bookings).toHaveLength(1);
     const url = `/api/bookings/${booking.pnr}`;
-    expect((await ok(BookingSchema, url, { method: 'DELETE' })).status).toBe('CANCELLED');
+    await fails('INVALID_STATE', url, { method: 'DELETE' });
   });
 
   it('reports a failed payment and refuses a boarding pass', async () => {
