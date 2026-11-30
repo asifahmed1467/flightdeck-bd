@@ -57,7 +57,7 @@ export function WindowView({
       stop.current = null;
     } else {
       try {
-        stop.current = startHum(aircraftType.kind);
+        stop.current = startHum(aircraftType.kind).stop;
       } catch {
         return; // No audio on this device.
       }

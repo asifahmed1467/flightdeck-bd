@@ -1,9 +1,19 @@
-/** A soft synthesised cabin hum (no audio files). Call only from a user tap. */
-export function startHum(kind: 'turboprop' | 'jet'): () => void {
+/**
+ * A soft synthesised cabin hum (no audio files). Call only from a user tap.
+ * `level` is 0..1: how loud this seat and moment are.
+ */
+export interface Hum {
+  stop: () => void;
+  setLevel: (level: number) => void;
+}
+
+const PEAK = 0.2;
+
+export function startHum(kind: 'turboprop' | 'jet', level = 0.6): Hum {
   const audio = new AudioContext();
   const master = audio.createGain();
   master.gain.setValueAtTime(0, audio.currentTime);
-  master.gain.linearRampToValueAtTime(0.12, audio.currentTime + 1);
+  master.gain.linearRampToValueAtTime(PEAK * level, audio.currentTime + 1);
   master.connect(audio.destination);
 
   // Brown noise: the rush of air.
@@ -27,16 +37,21 @@ export function startHum(kind: 'turboprop' | 'jet'): () => void {
   const tones = kind === 'jet' ? [118] : [84, 87];
   for (const frequency of tones) {
     const tone = audio.createOscillator();
-    const level = audio.createGain();
+    const gain = audio.createGain();
     tone.type = 'triangle';
     tone.frequency.value = frequency;
-    level.gain.value = kind === 'jet' ? 0.08 : 0.25;
-    tone.connect(level).connect(master);
+    gain.gain.value = kind === 'jet' ? 0.08 : 0.25;
+    tone.connect(gain).connect(master);
     tone.start();
   }
   void audio.resume();
 
-  return () => {
-    void audio.close();
+  return {
+    stop: () => {
+      void audio.close();
+    },
+    setLevel: (next) => {
+      master.gain.setTargetAtTime(PEAK * next, audio.currentTime, 0.4);
+    },
   };
 }

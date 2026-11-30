@@ -1,10 +1,13 @@
 'use client';
 
 import Link from 'next/link';
-import { useCallback, useState } from 'react';
+import { lazy, Suspense, useCallback, useRef, useState } from 'react';
 
 import { FailurePanel } from '@/components/states/failure-panel';
+import { FeatureBoundary } from '@/components/states/feature-boundary';
 import { StitchProgress } from '@/components/states/stitch-progress';
+import { buttonClass } from '@/components/ui/button-styles';
+import { AIRCRAFT_PHOTOS } from '@/config/media';
 import type { CabinClass } from '@/contracts/common';
 import { FlightDetailSchema } from '@/contracts/flight';
 import type { PassengerCounts } from '@/contracts/search';
@@ -27,6 +30,9 @@ import { TakenPanel } from './taken-panel';
 import { heldSeatNos, useHold } from './use-hold';
 import { useSeatMap } from './use-seat-map';
 import { WindowView } from './window/window-view';
+
+// The trip preview is fetched only when someone asks for it.
+const TripPreview = lazy(() => import('./trip/trip-preview'));
 
 export interface SeatExperienceProps {
   flightId: string;
@@ -92,7 +98,13 @@ function Loader(props: SeatExperienceProps) {
           {t.seats.stale}
         </p>
       ) : null}
-      <Chooser {...props} map={map.data} depAt={detail.data?.depAt} refresh={map.refresh} />
+      <Chooser
+        {...props}
+        map={map.data}
+        depAt={detail.data?.depAt}
+        arrAt={detail.data?.arrAt}
+        refresh={map.refresh}
+      />
     </div>
   );
 }
@@ -104,10 +116,12 @@ function Chooser({
   returnPath,
   map,
   depAt,
+  arrAt,
   refresh,
 }: SeatExperienceProps & {
   map: SeatMapResponse;
   depAt: string | undefined;
+  arrAt: string | undefined;
   refresh: () => Promise<void>;
 }) {
   const { t, locale } = useI18n();
@@ -128,6 +142,8 @@ function Chooser({
   const [choice, setChoice] = useState<'cabin' | 'grid'>('cabin');
   const [introPlayed, setIntroPlayed] = useState(false);
   const [message, setMessage] = useState('');
+  const [previewNo, setPreviewNo] = useState<string | null>(null);
+  const returnFocus = useRef(false);
   const view = quality.ready && quality.settings ? choice : 'grid';
 
   // Someone else got a chosen seat (seen in a refresh): take it out and say so.
@@ -177,6 +193,8 @@ function Chooser({
       hold.clearFailure();
       setPicked(result.selected);
     }
+    // Once everyone has a seat, step into the one just chosen.
+    if (result.outcome === 'chosen' && result.selected.length === needed) setPreviewNo(seat.seatNo);
   }
 
   function pickBest(prefs: SeatPreferences) {
@@ -207,6 +225,10 @@ function Chooser({
       setTaken({ seatNos: gone, suggested: failure.seatTaken.suggestions.map((s) => s.seatNo) });
     }
   }
+
+  /** The preview lasts only while its seat stays chosen. */
+  const previewSeat = previewNo && selected.includes(previewNo) ? find(previewNo) : undefined;
+  const times = depAt && arrAt ? { depAt, arrAt } : null;
 
   const exitWithMinors =
     passengers.children + passengers.infants > 0 && chosen.some((s) => s.features.includes('exit'));
@@ -240,10 +262,11 @@ function Chooser({
             <button
               type="button"
               className={tab}
-              aria-pressed={view === 'cabin'}
+              aria-pressed={!previewSeat && view === 'cabin'}
               disabled={quality.ready && !quality.settings}
               onClick={() => {
                 setChoice('cabin');
+                setPreviewNo(null);
               }}
             >
               {t.seats.view.cabin}
@@ -251,9 +274,10 @@ function Chooser({
             <button
               type="button"
               className={tab}
-              aria-pressed={view === 'grid'}
+              aria-pressed={!previewSeat && view === 'grid'}
               onClick={() => {
                 setChoice('grid');
+                setPreviewNo(null);
               }}
             >
               {t.seats.view.grid}
@@ -262,8 +286,26 @@ function Chooser({
           {quality.ready && !quality.settings ? (
             <p className="text-small text-ink-muted">{t.seats.view.unavailable}</p>
           ) : null}
-          {view === 'cabin' ? (
+          {previewSeat && times ? (
+            <FeatureBoundary>
+              <Suspense fallback={<StitchProgress label={t.seats.trip.loading} className="py-10" />}>
+                <TripPreview
+                  key={previewSeat.seatNo}
+                  seat={previewSeat}
+                  aircraftType={aircraftType}
+                  liveryId={map.aircraft.liveryId}
+                  {...times}
+                  onClose={() => {
+                    returnFocus.current = true;
+                    setPreviewNo(null);
+                  }}
+                />
+              </Suspense>
+            </FeatureBoundary>
+          ) : view === 'cabin' ? (
             <CabinView
+              flightId={flightId}
+              depAt={depAt}
               aircraftType={aircraftType}
               liveryId={map.aircraft.liveryId}
               seats={drawn}
@@ -284,6 +326,23 @@ function Chooser({
               maxSelected={needed}
             />
           )}
+          {!previewSeat && times && shown && selected.includes(shown.seatNo) ? (
+            <button
+              type="button"
+              ref={(node) => {
+                if (node && returnFocus.current) {
+                  returnFocus.current = false;
+                  node.focus();
+                }
+              }}
+              className={buttonClass('primary')}
+              onClick={() => {
+                setPreviewNo(shown.seatNo);
+              }}
+            >
+              {format(t.seats.trip.open, { seat: localDigits(shown.seatNo, locale) })}
+            </button>
+          ) : null}
         </div>
 
         <aside className="flex flex-col gap-4">
@@ -298,7 +357,7 @@ function Chooser({
           ) : null}
           {shown ? (
             <>
-              <ScoreCard seat={shown} />
+              <ScoreCard seat={shown} photo={AIRCRAFT_PHOTOS[aircraftType.code]?.seats?.[shown.classCode]} />
               {shown.features.includes('window') && depAt ? (
                 <WindowView
                   key={shown.seatNo}

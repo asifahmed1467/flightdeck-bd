@@ -2,12 +2,14 @@
 
 import { useId } from 'react';
 
+import type { Photo } from '@/config/media';
 import type { Seat } from '@/contracts/seat-map';
 import { format } from '@/i18n/dictionary';
 import { localDigits } from '@/i18n/digits';
 import { useI18n } from '@/i18n/i18n-provider';
 import { formatBDT } from '@/lib/money';
 
+import { MediaPhoto } from './media-photo';
 import { reasonText } from './reason-text';
 import { classStyles, SeatIcon } from './seat-visuals';
 
@@ -39,7 +41,7 @@ function Ring({ score }: { score: number }) {
 }
 
 /** Why a seat scores what it does, in plain sentences. */
-export function ScoreCard({ seat }: { seat: Seat }) {
+export function ScoreCard({ seat, photo }: { seat: Seat; photo?: Photo | undefined }) {
   const { t, locale } = useI18n();
   const copy = t.seats.score;
   const headingId = useId();
@@ -48,6 +50,7 @@ export function ScoreCard({ seat }: { seat: Seat }) {
 
   return (
     <section
+      id="seat-score"
       aria-labelledby={headingId}
       className="stitch-frame flex flex-col gap-4 rounded-card border border-line bg-surface-raised p-5"
     >
@@ -75,6 +78,7 @@ export function ScoreCard({ seat }: { seat: Seat }) {
           <span className="font-semibold">{formatBDT(seat.pricePoisha, locale)}</span>
         </div>
       </header>
+      <MediaPhoto photo={photo} />
       <div className="flex flex-col gap-2">
         <h3 className="text-small font-semibold">{copy.title}</h3>
         <ul className="flex flex-col gap-2 text-small">
