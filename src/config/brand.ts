@@ -11,6 +11,8 @@
  * real airline and uses no real airline's name, logo or livery.
  */
 
+import type { LiveryId } from './liveries/types';
+
 export type Hex = `#${string}`;
 
 export interface BrandColors {
@@ -59,6 +61,8 @@ export interface Brand {
   /** Short code shown in compact spaces (e.g. the boarding pass). */
   code: string;
   colors: BrandColors;
+  /** Default aircraft livery (see src/config/liveries). */
+  defaultLivery: LiveryId;
   pattern: StitchPattern;
   /** Corner radius scale in CSS px. */
   radius: { control: number; card: number };
@@ -85,6 +89,7 @@ export const brand = {
     warning: '#7d5200',
     danger: '#b3261e',
   },
+  defaultLivery: 'nokshi-lotus',
   pattern: { stitch: 7, gap: 5, weight: 2 },
   radius: { control: 12, card: 20 },
 } as const satisfies Brand;
