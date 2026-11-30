@@ -1,7 +1,7 @@
 ---
 name: experience-engineer
 description: Front-end, 3D and motion owner for Nokshi Air. Use for design tokens, pages and components, React Three Fiber scenes, cinematic login/home, fly-through seat selection, Seat Score UI, live window view, animated boarding pass, Share-as-Story image, i18n (Bangla/English), accessibility, performance tiers and UI E2E tests.
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: medium
 color: orange
 tools: Read, Write, Edit, Glob, Grep, Bash

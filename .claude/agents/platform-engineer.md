@@ -1,7 +1,7 @@
 ---
 name: platform-engineer
 description: Backend owner for Nokshi Air. Use for database schema/migrations/seed, auth, API route handlers, seat-hold engine, Seat Score engine, payments (SSLCommerz), realtime events, error handling, security, cron jobs and Vercel configuration.
-model: claude-opus-5-5
+model: claude-sonnet-5-5
 effort: medium
 color: green
 tools: Read, Write, Edit, Glob, Grep, Bash

@@ -1,24 +1,24 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 15,
+    "percent": 20,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T05:54:35.421Z"
+    "updatedAt": "2026-11-30T06:05:18.697Z"
   },
   "agents": {
     "platform": {
       "name": "platform-engineer",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "effort": "medium",
-      "state": "idle",
-      "step": "bash git commit feat(0.2) bfe4260 (own paths only)"
+      "state": "working",
+      "step": "bash early commit: src/contracts + src/config/fleet so experience can build the seat map"
     },
     "experience": {
       "name": "experience-engineer",
-      "model": "claude-opus-5-5",
+      "model": "claude-sonnet-5-5",
       "effort": "medium",
-      "state": "idle",
-      "step": "note Committed 748ef12 (task 0.3)"
+      "state": "waiting",
+      "step": "write QualityProvider, capability detection store, SceneErrorBoundary"
     }
   },
   "phases": [
@@ -84,11 +84,15 @@
           "id": "1.1",
           "owner": "platform",
           "title": "Contracts + MSW mocks",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "doing",
+          "percent": 60,
+          "files": [
+            "src/contracts/index.ts",
+            "src/config/fleet/index.ts",
+            "src/contracts/seat-map.ts"
+          ],
+          "note": "Contracts committed; MSW mocks remaining",
+          "updatedAt": "2026-11-30T06:04:21.087Z"
         },
         {
           "id": "1.2",
@@ -114,6 +118,21 @@
           "id": "1.4",
           "owner": "experience",
           "title": "QualityProvider, 3D hero, 2.5D fallback",
+          "state": "doing",
+          "percent": 30,
+          "files": [
+            "src/features/three/quality-provider.tsx",
+            "src/features/three/detect.ts",
+            "src/features/three/capability-store.ts",
+            "src/features/three/scene-error-boundary.tsx"
+          ],
+          "note": "Paused (one agent at a time); partial work saved",
+          "updatedAt": "2026-11-30T06:03:24.312Z"
+        },
+        {
+          "id": "1.5",
+          "owner": "experience",
+          "title": "Signup + login pages, gate E2E",
           "state": "todo",
           "percent": 0,
           "files": [],
@@ -121,9 +140,25 @@
           "updatedAt": null
         },
         {
-          "id": "1.5",
+          "id": "1.6",
           "owner": "experience",
-          "title": "Signup + login pages, gate E2E",
+          "title": "Livery system: 3 original nokshi liveries",
+          "state": "doing",
+          "percent": 55,
+          "files": [
+            "src/config/liveries/index.ts",
+            "src/config/liveries/types.ts",
+            "src/config/liveries/svg.ts",
+            "src/config/liveries/README.md",
+            "src/config/brand.ts"
+          ],
+          "note": "Paused (one agent at a time); partial work saved",
+          "updatedAt": "2026-11-30T06:00:53.279Z"
+        },
+        {
+          "id": "1.7",
+          "owner": "experience",
+          "title": "2D seat map core + short-row and capacity tests",
           "state": "todo",
           "percent": 0,
           "files": [],
@@ -169,7 +204,7 @@
           "state": "todo",
           "percent": 0,
           "files": [],
-          "note": "",
+          "note": "Seat Score uses fleet layouts: prop rows (TP-78, TP-72), wing + engine rows (JET-189)",
           "updatedAt": null
         },
         {
@@ -231,7 +266,7 @@
           "state": "todo",
           "percent": 0,
           "files": [],
-          "note": "",
+          "note": "Fleet page reads TP-78, TP-72, JET-189 data + liveries",
           "updatedAt": null
         }
       ]
@@ -812,6 +847,102 @@
       "agent": "orchestrator",
       "kind": "note",
       "text": "Phase 1 split into 5 tasks; delegating 1.1 (platform) and 1.4 (experience) in parallel"
+    },
+    {
+      "t": "2026-11-30T05:54:43.795Z",
+      "agent": "experience",
+      "kind": "read",
+      "text": "Task 1.4 brief, src/lib/time.ts, installed 3D deps"
+    },
+    {
+      "t": "2026-11-30T05:55:37.693Z",
+      "agent": "platform",
+      "kind": "read",
+      "text": "msw 3.0.8 types and CLI"
+    },
+    {
+      "t": "2026-11-30T05:56:56.637Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/contracts/issues.ts, common.ts, errors.ts, auth.ts"
+    },
+    {
+      "t": "2026-11-30T05:57:43.257Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "User change: fleet is now TP-78, TP-72, JET-189 with a livery system (task 1.6 added)"
+    },
+    {
+      "t": "2026-11-30T05:57:55.674Z",
+      "agent": "orchestrator",
+      "kind": "edit",
+      "text": "PLAN.md: new fleet table, route assignment, livery rule"
+    },
+    {
+      "t": "2026-11-30T05:57:55.863Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/contracts/flight.ts, search.ts"
+    },
+    {
+      "t": "2026-11-30T05:57:55.981Z",
+      "agent": "platform",
+      "kind": "note",
+      "text": "Aircraft plan changed: TP-78, TP-72, JET-189 in src/config/fleet, capacity derived, livery per tail"
+    },
+    {
+      "t": "2026-11-30T05:59:11.580Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "Task 1.6 livery registry started (alongside 1.4); hero will consume it"
+    },
+    {
+      "t": "2026-11-30T05:59:11.680Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "src/features/three quality/sky/parallax pure logic + tests"
+    },
+    {
+      "t": "2026-11-30T05:59:54.796Z",
+      "agent": "orchestrator",
+      "kind": "edit",
+      "text": "Agent definitions, KICKOFF_PROMPT, PLAN updated for approved fleet; task 1.7 added; DOM test libs installed"
+    },
+    {
+      "t": "2026-11-30T06:00:53.279Z",
+      "agent": "experience",
+      "kind": "test",
+      "text": "liveries registry: 3 original nokshi liveries, README, tests green"
+    },
+    {
+      "t": "2026-11-30T06:02:05.980Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/contracts seat-score, seat-map, hold, booking, payment, boarding-pass, realtime"
+    },
+    {
+      "t": "2026-11-30T06:02:06.119Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/config/fleet (TP-78, TP-72, JET-189 layouts, seatCapacity, layoutSeats, tails+liveries) + tests"
+    },
+    {
+      "t": "2026-11-30T06:03:24.312Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "QualityProvider, capability detection store, SceneErrorBoundary"
+    },
+    {
+      "t": "2026-11-30T06:04:21.087Z",
+      "agent": "platform",
+      "kind": "bash",
+      "text": "early commit: src/contracts + src/config/fleet so experience can build the seat map"
+    },
+    {
+      "t": "2026-11-30T06:05:18.697Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "User: one agent at a time on Sonnet 5.5 medium. Stopped both Opus agents; platform goes first"
     }
   ]
 }
