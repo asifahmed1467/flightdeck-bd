@@ -1,6 +1,9 @@
-/** Sample fares (PLAN.md §1), integer poisha. Taxes are sample admin configuration. */
-import type { CabinClass } from '@/contracts/common';
-import type { FareClass, PriceBreakdown, PriceLine } from '@/contracts/flight';
+/**
+ * Sample fares (PLAN.md §1), integer poisha: seeded into the database (then admin-editable) and
+ * used by the mocks. Client-safe.
+ */
+import type { CabinClass } from '../contracts/common';
+import type { FareClass, PriceBreakdown, PriceLine } from '../contracts/flight';
 
 const lite: FareClass = {
   code: 'LITE',
@@ -46,14 +49,14 @@ export const FARE_CLASSES: readonly FareClass[] = [
   },
 ];
 
-const BASE_POISHA: Record<CabinClass, number> = {
+export const BASE_POISHA: Record<CabinClass, number> = {
   LITE: 499_900,
   STD: 649_900,
   POSH: 899_900,
   BIZ: 1_599_900,
 };
 
-const TAXES: PriceLine[] = [
+export const SAMPLE_FEES: PriceLine[] = [
   { code: 'TRAVEL_TAX', label: { en: 'Domestic travel tax', bn: 'অভ্যন্তরীণ ভ্রমণ কর' }, amountPoisha: 50_000 },
   { code: 'AIRPORT_FEE', label: { en: 'Airport fee', bn: 'বিমানবন্দর ফি' }, amountPoisha: 23_000 },
 ];
@@ -61,8 +64,8 @@ const TAXES: PriceLine[] = [
 /** `multiplierPct` is the demand multiplier as an integer percentage (100 = base fare). */
 export function adultPrice(classCode: CabinClass, multiplierPct: number): PriceBreakdown {
   const basePoisha = Math.round((BASE_POISHA[classCode] * multiplierPct) / 10_000) * 100;
-  const totalPoisha = TAXES.reduce((sum, t) => sum + t.amountPoisha, basePoisha);
-  return { basePoisha, taxes: TAXES, totalPoisha };
+  const totalPoisha = SAMPLE_FEES.reduce((sum, t) => sum + t.amountPoisha, basePoisha);
+  return { basePoisha, taxes: SAMPLE_FEES, totalPoisha };
 }
 
 /** Public holidays and rush days (Eid dates are approximate: they follow the moon). */

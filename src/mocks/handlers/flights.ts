@@ -18,7 +18,7 @@ import {
 import { SeatMapResponseSchema, type Seat, type SeatStatus } from '@/contracts/seat-map';
 import { dhakaParts } from '@/lib/time';
 
-import { FARE_CLASSES, HOLIDAYS } from '../data/fares';
+import { FARE_CLASSES, HOLIDAYS } from '@/config/fares';
 import {
   addDays,
   aircraftFor,
@@ -33,7 +33,7 @@ import {
   priceFor,
   type MockFlight,
 } from '../data/flights';
-import { AIRPORTS, ROUTES } from '../data/network';
+import { AIRPORTS, ROUTES } from '@/config/network';
 import { mockSeatScore } from '../data/seat-score';
 import { bookedSeats, heldSeats, state } from '../db';
 import { json, mock, MockError, readQuery } from '../http';

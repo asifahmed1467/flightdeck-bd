@@ -7,7 +7,7 @@ import {
   type Booking,
 } from '@/contracts/booking';
 
-import { adultPrice } from '../data/fares';
+import { adultPrice } from '@/config/fares';
 import { flightSummary, priceFor } from '../data/flights';
 import { persist, publishSeatEvent, state } from '../db';
 import { invalid, json, mock, MockError, readBody, readIdempotencyKey, requireUser } from '../http';

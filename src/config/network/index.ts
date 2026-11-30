@@ -1,6 +1,6 @@
-/** Airports and domestic routes used by the mocks (approximate public coordinates). */
-import type { Iata } from '@/contracts/common';
-import type { Airport, AirportRef, Landmark, Route } from '@/contracts/flight';
+/** Airports and domestic routes (approximate public coordinates): seed and mocks. Client-safe. */
+import type { Iata } from '../../contracts/common';
+import type { Airport, AirportRef, Landmark, Route } from '../../contracts/flight';
 
 type Row = [Iata, string, string, string, string, number, number];
 
