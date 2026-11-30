@@ -119,7 +119,10 @@ function noiseZone(layout: AircraftLayout, row: number): NoiseZone | null {
 
 function scoreNoise(layout: AircraftLayout, seat: LayoutSeat, add: Add) {
   const noise = noiseZone(layout, seat.row);
-  if (!noise) return add('seatScore.noise.quiet', 6);
+  if (!noise) {
+    add('seatScore.noise.quiet', 6);
+    return;
+  }
   const factor = layout.propRows.length > 0 ? 'propeller' : 'engine';
   add(`seatScore.noise.${factor}`, noise.points, { params: { zone: noise.zone } });
 }

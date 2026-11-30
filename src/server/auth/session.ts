@@ -9,6 +9,7 @@ import { and, eq, gt, lte } from 'drizzle-orm';
 import { SESSION_COOKIE, type User } from '../../contracts/auth';
 import { sessions, users } from '../db/schema';
 import type { Database } from '../db/types';
+import { AppError } from '../errors';
 
 export const SESSION_TTL_SECONDS = 30 * 24 * 60 * 60;
 
@@ -79,4 +80,16 @@ export async function deleteSession(db: Database, token: string): Promise<string
     .where(eq(sessions.tokenHash, hashToken(token)))
     .returning({ userId: sessions.userId });
   return row?.userId ?? null;
+}
+
+/** The signed-in user of a request, or null. Without a cookie the database is not touched. */
+export async function sessionUser(db: () => Database, req: Request, now?: Date): Promise<UserRow | null> {
+  const token = readSessionToken(req);
+  return token ? findSessionUser(db(), token, now) : null;
+}
+
+export async function requireUser(db: () => Database, req: Request, now?: Date): Promise<UserRow> {
+  const user = await sessionUser(db, req, now);
+  if (!user) throw new AppError('UNAUTHORIZED');
+  return user;
 }

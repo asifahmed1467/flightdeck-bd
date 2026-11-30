@@ -43,7 +43,7 @@ export function createLoader(deps: LoaderDeps) {
 
   return async function load<T>(policy: CachePolicy, read: (db: Database) => Promise<T>): Promise<T> {
     // Bump the version when a cached shape changes.
-    const key = `cache:v1:${policy.key}`;
+    const key = `cache:v2:${policy.key}`;
     const hit = await cacheCall(() => deps.cache.get(key));
     const cached = isEntry<T>(hit) ? hit : undefined;
     if (cached && deps.now().getTime() - cached.at < policy.freshSeconds * 1000) return cached.data;
@@ -60,7 +60,7 @@ export function createLoader(deps: LoaderDeps) {
       );
     } catch (cause) {
       if (!cached) throw new AppError('UPSTREAM_UNAVAILABLE', { cause, retryAfterSeconds: 10 });
-      console.warn(`[search] database unavailable, serving cached ${policy.key}`);
+      console.warn(`[cache] database unavailable, serving cached ${policy.key}`);
       captureException(cause, { tags: { stale_cache: 'true' } });
       return cached.data;
     }

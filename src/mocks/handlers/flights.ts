@@ -21,7 +21,6 @@ import { fareCalendar, searchFlights } from '@/config/search-results';
 import {
   addDays,
   aircraftFor,
-  departureOf,
   findFlight,
   flightDetail,
   flightSeats,
