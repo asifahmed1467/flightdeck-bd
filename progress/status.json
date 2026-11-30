@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 20,
+    "percent": 21,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T06:05:18.697Z"
+    "updatedAt": "2026-11-30T09:06:16.884Z"
   },
   "agents": {
     "platform": {
@@ -11,7 +11,7 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "working",
-      "step": "bash early commit: src/contracts + src/config/fleet so experience can build the seat map"
+      "step": "write src/mocks (data, handlers, node/browser setup), API mocking flag, tests"
     },
     "experience": {
       "name": "experience-engineer",
@@ -85,14 +85,14 @@
           "owner": "platform",
           "title": "Contracts + MSW mocks",
           "state": "doing",
-          "percent": 60,
+          "percent": 85,
           "files": [
             "src/contracts/index.ts",
             "src/config/fleet/index.ts",
             "src/contracts/seat-map.ts"
           ],
           "note": "Contracts committed; MSW mocks remaining",
-          "updatedAt": "2026-11-30T06:04:21.087Z"
+          "updatedAt": "2026-11-30T06:12:22.917Z"
         },
         {
           "id": "1.2",
@@ -943,6 +943,24 @@
       "agent": "orchestrator",
       "kind": "note",
       "text": "User: one agent at a time on Sonnet 5.5 medium. Stopped both Opus agents; platform goes first"
+    },
+    {
+      "t": "2026-11-30T06:09:45.469Z",
+      "agent": "platform",
+      "kind": "read",
+      "text": "Contracts, fleet module, MSW 3 types reviewed for mocks"
+    },
+    {
+      "t": "2026-11-30T06:12:22.917Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/mocks (data, handlers, node/browser setup), API mocking flag, tests"
+    },
+    {
+      "t": "2026-11-30T09:06:16.884Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "User: complete the project, two agents in parallel (Sonnet 5.5 medium)"
     }
   ]
 }

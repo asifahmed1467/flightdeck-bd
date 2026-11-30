@@ -38,7 +38,10 @@ export function detectCapabilities(): DeviceCapabilities {
   return {
     ...probeWebgl(),
     deviceMemoryGb: typeof nav.deviceMemory === 'number' ? nav.deviceMemory : null,
-    cpuCores: typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency > 0 ? nav.hardwareConcurrency : null,
+    cpuCores:
+      typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency > 0
+        ? nav.hardwareConcurrency
+        : null,
     reducedMotion: window.matchMedia(REDUCED_MOTION_QUERY).matches,
     saveData: nav.connection?.saveData === true,
     batterySaver: false,

@@ -53,7 +53,11 @@ export function fuselageTexture(c: FuselageColours, extra = ''): SvgTexture {
   const stitches = [w * 0.318, w * 0.682]
     .map((x) => `<path d="M${x} 40V${h - 40}" ${stitchAttrs(c.stitch, 4)}/>`)
     .join('');
-  return svgDoc(w, h, `<rect width="${w}" height="${h}" fill="${c.body}"/>${belly}${cheat}${stitches}${windows(c.window)}${extra}`);
+  return svgDoc(
+    w,
+    h,
+    `<rect width="${w}" height="${h}" fill="${c.body}"/>${belly}${cheat}${stitches}${windows(c.window)}${extra}`,
+  );
 }
 
 /** Tail fin base: primary fill and a secondary leading-edge band. `motif` is drawn on top. */

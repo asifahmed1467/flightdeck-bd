@@ -55,6 +55,8 @@ describe('livery registry', () => {
 describe('liveries README', () => {
   it('contains the permission rule verbatim', () => {
     const readme = readFileSync(join(import.meta.dirname, 'README.md'), 'utf8');
-    expect(readme).toContain('Real airline liveries may only be added with written permission from that airline.');
+    expect(readme).toContain(
+      'Real airline liveries may only be added with written permission from that airline.',
+    );
   });
 });

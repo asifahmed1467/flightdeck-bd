@@ -1,6 +1,14 @@
 'use client';
 
-import { createContext, use, useCallback, useMemo, useState, useSyncExternalStore, type ReactNode } from 'react';
+import {
+  createContext,
+  use,
+  useCallback,
+  useMemo,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 
 import { getCapabilities, getServerCapabilities, subscribeCapabilities } from './capability-store';
 import {

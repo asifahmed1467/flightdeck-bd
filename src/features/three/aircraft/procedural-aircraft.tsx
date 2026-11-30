@@ -129,12 +129,27 @@ export function ProceduralAircraft({
       ))}
 
       {shape === 'turboprop' ? (
-        <Turboprops livery={livery} segments={segments} animate={animate} wingY={spec.wing.y} wingZ={spec.wing.z} Material={Material} />
+        <Turboprops
+          livery={livery}
+          segments={segments}
+          animate={animate}
+          wingY={spec.wing.y}
+          wingZ={spec.wing.z}
+          Material={Material}
+        />
       ) : (
-        <Turbofans livery={livery} segments={segments} wingY={spec.wing.y} wingZ={spec.wing.z} Material={Material} />
+        <Turbofans
+          livery={livery}
+          segments={segments}
+          wingY={spec.wing.y}
+          wingZ={spec.wing.z}
+          Material={Material}
+        />
       )}
 
-      {navLights ? <NavLights tipX={wingTipX} y={spec.wing.y} z={spec.wing.z} tailZ={L / 2 + 1.75} animate={animate} /> : null}
+      {navLights ? (
+        <NavLights tipX={wingTipX} y={spec.wing.y} z={spec.wing.z} tailZ={L / 2 + 1.75} animate={animate} />
+      ) : null}
     </group>
   );
 }
@@ -149,7 +164,14 @@ interface EngineProps {
   Material: MaterialTag;
 }
 
-function Turboprops({ livery, segments, animate, wingY, wingZ, Material }: EngineProps & { animate: boolean }) {
+function Turboprops({
+  livery,
+  segments,
+  animate,
+  wingY,
+  wingZ,
+  Material,
+}: EngineProps & { animate: boolean }) {
   const props = useRef<(Group | null)[]>([]);
   useFrame((_state, delta) => {
     if (!animate) return;
@@ -185,7 +207,13 @@ function Turboprops({ livery, segments, animate, wingY, wingZ, Material }: Engin
           {animate ? (
             <mesh position={[0, 0, -0.91]}>
               <circleGeometry args={[0.64, segments]} />
-              <meshBasicMaterial color="#2b2f33" transparent opacity={0.12} depthWrite={false} side={DoubleSide} />
+              <meshBasicMaterial
+                color="#2b2f33"
+                transparent
+                opacity={0.12}
+                depthWrite={false}
+                side={DoubleSide}
+              />
             </mesh>
           ) : null}
         </group>
@@ -217,7 +245,19 @@ function Turbofans({ livery, segments, wingY, wingZ, Material }: EngineProps) {
   );
 }
 
-function NavLights({ tipX, y, z, tailZ, animate }: { tipX: number; y: number; z: number; tailZ: number; animate: boolean }) {
+function NavLights({
+  tipX,
+  y,
+  z,
+  tailZ,
+  animate,
+}: {
+  tipX: number;
+  y: number;
+  z: number;
+  tailZ: number;
+  animate: boolean;
+}) {
   const strobe = useRef<Mesh>(null);
   useFrame(({ clock }) => {
     if (!animate || !strobe.current) return;

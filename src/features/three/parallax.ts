@@ -10,7 +10,12 @@ export function clamp(n: number, min: number, max: number): number {
 }
 
 /** Pointer position within a viewport -> [-1, 1]. */
-export function pointerToParallax(clientX: number, clientY: number, width: number, height: number): ParallaxVector {
+export function pointerToParallax(
+  clientX: number,
+  clientY: number,
+  width: number,
+  height: number,
+): ParallaxVector {
   if (width <= 0 || height <= 0) return { x: 0, y: 0 };
   return {
     x: clamp((clientX / width) * 2 - 1, -1, 1),

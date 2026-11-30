@@ -13,3 +13,6 @@ next-env.d.ts
 progress/status.json.lock
 progress/status.json.tmp
 .claude/settings.local.json
+
+.vercel
+.env*
