@@ -4,9 +4,11 @@
  */
 import type { z } from 'zod';
 
+import { IDEMPOTENCY_KEY_HEADER } from '@/contracts/common';
 import {
   ErrorEnvelopeSchema,
   RateLimitedDetailsSchema,
+  SeatTakenDetailsSchema,
   ValidationDetailsSchema,
   type ErrorCode,
   type ValidationIssue,
@@ -24,14 +26,18 @@ export type ApiFailure =
       requestId: string;
       issues: ValidationIssue[];
       retryAfterSeconds: number | null;
+      /** SEAT_TAKEN only: which seats went, and similar free ones. */
+      seatTaken?: z.output<typeof SeatTakenDetailsSchema>;
     };
 
 export type ApiResult<T> = { ok: true; data: T } | { ok: false; failure: ApiFailure };
 
 export interface ApiOptions {
   locale: Locale;
-  method?: 'GET' | 'POST';
+  method?: 'GET' | 'POST' | 'DELETE';
   body?: unknown;
+  /** Sent as the Idempotency-Key header. */
+  idempotencyKey?: string;
 }
 
 const TIMEOUT_MS = 15_000;
@@ -47,18 +53,20 @@ async function mocksReady(): Promise<void> {
   }
 }
 
-function failureFrom(body: unknown): ApiFailure {
+function failureFrom(body: unknown, retryAfter: number | null): ApiFailure {
   const parsed = ErrorEnvelopeSchema.safeParse(body);
   if (!parsed.success) return { kind: 'unavailable' };
   const { code, requestId, details } = parsed.data.error;
   const validation = ValidationDetailsSchema.safeParse(details);
   const limited = RateLimitedDetailsSchema.safeParse(details);
+  const taken = code === 'SEAT_TAKEN' ? SeatTakenDetailsSchema.safeParse(details) : null;
   return {
+    ...(taken?.success ? { seatTaken: taken.data } : {}),
     kind: 'api',
     code,
     requestId,
     issues: validation.success ? validation.data.issues : [],
-    retryAfterSeconds: limited.success ? limited.data.retryAfterSeconds : null,
+    retryAfterSeconds: limited.success ? limited.data.retryAfterSeconds : retryAfter,
   };
 }
 
@@ -66,7 +74,7 @@ function failureFrom(body: unknown): ApiFailure {
 export async function api<S extends z.ZodType>(
   path: string,
   schema: S | null,
-  { locale, method = 'GET', body }: ApiOptions,
+  { locale, method = 'GET', body, idempotencyKey }: ApiOptions,
 ): Promise<ApiResult<z.output<S>>> {
   try {
     await mocksReady();
@@ -83,6 +91,7 @@ export async function api<S extends z.ZodType>(
       headers: {
         'accept-language': locale,
         ...(body === undefined ? {} : { 'content-type': 'application/json' }),
+        ...(idempotencyKey ? { [IDEMPOTENCY_KEY_HEADER]: idempotencyKey } : {}),
       },
       body: body === undefined ? undefined : JSON.stringify(body),
       signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -95,7 +104,10 @@ export async function api<S extends z.ZodType>(
   if (response.ok && schema === null) return { ok: true, data: undefined as z.output<S> };
 
   const json: unknown = await response.json().catch(() => undefined);
-  if (!response.ok) return { ok: false, failure: failureFrom(json) };
+  if (!response.ok) {
+    const seconds = Number(response.headers.get('retry-after'));
+    return { ok: false, failure: failureFrom(json, seconds > 0 ? Math.ceil(seconds) : null) };
+  }
 
   const parsed = schema?.safeParse(json);
   return parsed?.success ? { ok: true, data: parsed.data } : { ok: false, failure: { kind: 'unavailable' } };
