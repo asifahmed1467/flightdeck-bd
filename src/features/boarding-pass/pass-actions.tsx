@@ -82,7 +82,12 @@ export function PassActions({ data, passenger }: { data: BoardingPassResponse; p
       <section className="flex flex-col gap-2 rounded-card bg-primary-strong p-4 text-on-primary">
         <h3 className="font-semibold">{copy.wallet.heading}</h3>
         <p className="text-small">{copy.wallet.body}</p>
-        <button type="button" disabled={busy} onClick={() => void save()} className={buttonClass('secondary')}>
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void save()}
+          className={buttonClass('secondary')}
+        >
           {copy.wallet.action}
         </button>
       </section>

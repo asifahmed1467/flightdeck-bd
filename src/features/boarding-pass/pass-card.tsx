@@ -26,7 +26,10 @@ export function PassCard({ data, passenger }: { data: BoardingPassResponse; pass
         <p className="text-small font-semibold">{text.brand}</p>
         <p className="flex items-baseline justify-between gap-3 text-display font-semibold">
           <span>{text.from}</span>
-          <span aria-hidden="true" className="stitch-line animate-stitch-run flex-1 self-center text-thread" />
+          <span
+            aria-hidden="true"
+            className="stitch-line animate-stitch-run flex-1 self-center text-thread"
+          />
           <span>{text.to}</span>
         </p>
         <p className="flex justify-between gap-3 text-small">
@@ -35,7 +38,10 @@ export function PassCard({ data, passenger }: { data: BoardingPassResponse; pass
         </p>
       </header>
 
-      <div className={`flex flex-wrap items-center gap-2 border-y-4 ${cabin.border} px-6 py-2`} style={cabin.pattern}>
+      <div
+        className={`flex flex-wrap items-center gap-2 border-y-4 ${cabin.border} px-6 py-2`}
+        style={cabin.pattern}
+      >
         <span className="flex items-center gap-2 rounded-control bg-surface-raised px-2 py-1 font-semibold">
           <SeatIcon classCode={passenger.classCode} status="available" />
           {copy.classes[passenger.classCode]}

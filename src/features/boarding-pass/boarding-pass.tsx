@@ -45,7 +45,10 @@ export function BoardingPass({ pnr }: { pnr: string }) {
   return (
     <div className="flex flex-col gap-6">
       {copyOnDevice ? (
-        <p role="status" className="rounded-control border border-warning px-3 py-2 text-center font-semibold">
+        <p
+          role="status"
+          className="rounded-control border border-warning px-3 py-2 text-center font-semibold"
+        >
           {copy.offlineCopy}
         </p>
       ) : null}

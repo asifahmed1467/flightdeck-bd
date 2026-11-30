@@ -9,6 +9,7 @@ import { buttonClass } from '@/components/ui/button-styles';
 import { AuthResponseSchema, PASSWORD_MIN, type User } from '@/contracts/auth';
 import { api, type ApiFailure } from '@/features/api/client';
 import { format } from '@/i18n/dictionary';
+import { writeLocaleCookie } from '@/i18n/locale-cookie';
 import { useI18n } from '@/i18n/i18n-provider';
 import { toBanglaDigits } from '@/lib/numerals';
 
@@ -99,6 +100,11 @@ export function AuthForm({ mode }: { mode: AuthMode }) {
     setPending(false);
     if (result.ok) {
       setUser(result.data.user);
+      // The account's language wins after logging in.
+      if (mode === 'login' && result.data.user.locale !== locale) {
+        writeLocaleCookie(result.data.user.locale);
+        router.refresh();
+      }
       return;
     }
     setFailure(result.failure);

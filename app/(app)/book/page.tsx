@@ -3,7 +3,10 @@ import { connection } from 'next/server';
 import { Suspense } from 'react';
 
 import { StitchProgress } from '@/components/states/stitch-progress';
+import { brand } from '@/config/brand';
+import { HeroPoster } from '@/features/hero/hero-poster';
 import { SearchExperience } from '@/features/search/search-experience';
+import { skyPhaseAt } from '@/features/three/sky';
 import { getI18n } from '@/i18n/get-locale';
 import { dhakaDateKey } from '@/lib/time';
 
@@ -18,8 +21,13 @@ export default async function BookPage() {
   await connection();
   const today = dhakaDateKey(new Date());
   return (
-    <Suspense fallback={<StitchProgress label={t.states.loading} />}>
-      <SearchExperience today={today} />
-    </Suspense>
+    <div className="flex flex-col gap-6">
+      <div aria-hidden="true" className="relative h-36 overflow-hidden rounded-card md:h-52">
+        <HeroPoster phase={skyPhaseAt(new Date())} liveryId={brand.defaultLivery} />
+      </div>
+      <Suspense fallback={<StitchProgress label={t.states.loading} />}>
+        <SearchExperience today={today} />
+      </Suspense>
+    </div>
   );
 }

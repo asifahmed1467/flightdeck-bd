@@ -183,7 +183,12 @@ export function CheckoutForm({
                     onChange={(event) => {
                       const pick = choices.find((p) => p.id === event.target.value);
                       if (pick) {
-                        update({ ...passenger, type: pick.type, fullName: pick.fullName, dob: pick.dob ?? '' });
+                        update({
+                          ...passenger,
+                          type: pick.type,
+                          fullName: pick.fullName,
+                          dob: pick.dob ?? '',
+                        });
                       }
                     }}
                   >

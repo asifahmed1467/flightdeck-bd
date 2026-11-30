@@ -8,9 +8,11 @@ import { StitchProgress } from '@/components/states/stitch-progress';
 import { buttonClass } from '@/components/ui/button-styles';
 import { MeResponseSchema, type User } from '@/contracts/auth';
 import { api, type ApiFailure } from '@/features/api/client';
+import { forgetPass } from '@/features/boarding-pass/pass-store';
 import { useI18n } from '@/i18n/i18n-provider';
 
 import { displayName } from './display-name';
+import { LOGOUT_EVENT } from './logout-event';
 
 type Session =
   { status: 'loading' } | { status: 'failed'; failure: ApiFailure } | { status: 'ready'; user: User | null };
@@ -60,6 +62,8 @@ export function AccountPanel() {
     const result = await api('/api/auth/logout', null, { method: 'POST', locale });
     setLeaving(false);
     if (result.ok) {
+      forgetPass();
+      window.dispatchEvent(new Event(LOGOUT_EVENT));
       setLoggedOut(true);
       setSession({ status: 'ready', user: null });
     } else {

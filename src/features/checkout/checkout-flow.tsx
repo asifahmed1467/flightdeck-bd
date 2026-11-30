@@ -228,10 +228,7 @@ function HeldForm({
           onOutcome('booked');
         }}
       />
-      <Link
-        href={`/book/seats/${hold.flightId}`}
-        className={`${buttonClass('secondary')} self-start`}
-      >
+      <Link href={`/book/seats/${hold.flightId}`} className={`${buttonClass('secondary')} self-start`}>
         {t.checkout.backToSeats}
       </Link>
     </>

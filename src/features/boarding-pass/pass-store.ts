@@ -1,5 +1,7 @@
 /** The last boarding pass of each booking, kept on this device for when there is no connection. */
 import { BoardingPassResponseSchema, type BoardingPassResponse } from '@/contracts/boarding-pass';
+import { api } from '@/features/api/client';
+import type { Locale } from '@/i18n/config';
 
 const PREFIX = 'nokshi.pass.';
 
@@ -31,4 +33,24 @@ export function forgetPass(pnr?: string): void {
   } catch {
     // Nothing was stored.
   }
+}
+
+/** Booking references with a pass on this device. */
+export function savedPassPnrs(): string[] {
+  if (typeof window === 'undefined') return [];
+  try {
+    return Object.keys(window.localStorage)
+      .filter((key) => key.startsWith(PREFIX))
+      .map((key) => key.slice(PREFIX.length));
+  } catch {
+    return [];
+  }
+}
+
+/** After a change or cancellation: drop the old copy and keep the new one if there is one. */
+export async function refreshPass(pnr: string, locale: Locale): Promise<void> {
+  forgetPass(pnr);
+  const path = `/api/boarding-pass/${encodeURIComponent(pnr)}`;
+  const result = await api(path, BoardingPassResponseSchema, { locale });
+  if (result.ok) savePass(result.data);
 }

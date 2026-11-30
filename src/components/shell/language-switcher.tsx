@@ -3,6 +3,8 @@
 import { useRouter } from 'next/navigation';
 import { useTransition } from 'react';
 
+import { ProfileResponseSchema } from '@/contracts/profile';
+import { api } from '@/features/api/client';
 import { locales, type Locale } from '@/i18n/config';
 import { useI18n } from '@/i18n/i18n-provider';
 import { writeLocaleCookie } from '@/i18n/locale-cookie';
@@ -20,6 +22,12 @@ export function LanguageSwitcher({ className = '' }: { className?: string }) {
   function choose(next: Locale) {
     if (next === locale) return;
     writeLocaleCookie(next);
+    // Signed-in users keep the choice on their account; signed out, this is refused and ignored.
+    void api('/api/profile', ProfileResponseSchema, {
+      locale: next,
+      method: 'PATCH',
+      body: { locale: next },
+    });
     startTransition(() => {
       router.refresh();
     });

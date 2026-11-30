@@ -3,6 +3,7 @@ import type { Dictionary } from '../dictionary';
 import { failures, search } from './bn/search';
 import { checkout, pass, result } from './bn/checkout';
 import { seats } from './bn/seats';
+import { fleet, profile, routeMap, trips } from './bn/tabs';
 
 /**
  * Bangla dictionary. Same keys and placeholders as `en`.
@@ -42,28 +43,18 @@ export const bn: Dictionary = {
     trips: {
       title: 'আপনার যাত্রা',
       intro: 'আসন্ন ও আগের যাত্রা, ফ্লাইটের সরাসরি অবস্থা আর অফলাইনেও কাজ করে এমন বোর্ডিং পাস।',
-      placeholderTitle: 'এখনো কোনো যাত্রা নেই',
-      placeholderBody:
-        'বুকিং এখনো চালু হয়নি, তাই এখানে কিছু নেই। বুক করার পর আপনার যাত্রা ও বোর্ডিং পাস এই পাতায় দেখা যাবে।',
     },
     fleet: {
       title: 'আমাদের বিমানবহর',
       intro: 'থ্রিডিতে আমাদের বিমান ঘুরে দেখুন: কেবিনে হাঁটুন, আসন তুলনা করুন আর সবচেয়ে শান্ত সারিটি খুঁজে নিন।',
-      placeholderTitle: 'থ্রিডি বিমানবহর তৈরি হচ্ছে',
-      placeholderBody:
-        'এখানে প্রতিটি বিমান চারদিক থেকে ঘুরিয়ে দেখতে, ছাদ সরিয়ে কেবিন দেখতে আর এর বিবরণ পড়তে পারবেন।',
     },
     routes: {
       title: 'রুট',
       intro: 'বাংলাদেশের একটি অ্যানিমেটেড মানচিত্রে সব অভ্যন্তরীণ রুট, ফ্লাইটের সময় আর পথে যা দেখবেন।',
-      placeholderTitle: 'রুটের মানচিত্র তৈরি হচ্ছে',
-      placeholderBody:
-        'রুটের তথ্য এখনো সংযুক্ত হয়নি। সংযুক্ত হলে মানচিত্রে প্রতিটি রুট, ফ্লাইটের সময় আর জানালা থেকে দেখা দৃশ্য দেখা যাবে।',
     },
     profile: {
       title: 'প্রোফাইল',
       intro: 'আপনার অ্যাকাউন্ট, সংরক্ষিত যাত্রী, আসনের পছন্দ আর ভাষা।',
-      later: 'সংরক্ষিত যাত্রী ও আসনের পছন্দ পরের সংস্করণে আসবে।',
       languageHeading: 'ভাষা',
       languageBody: 'পুরো অ্যাপের ভাষা বেছে নিন। আপনার পছন্দ এই ডিভাইসে মনে রাখা হবে।',
     },
@@ -213,6 +204,10 @@ export const bn: Dictionary = {
   search,
   seats,
   checkout,
+  trips,
+  fleet,
+  routeMap,
+  profile,
   result,
   pass,
   states: {

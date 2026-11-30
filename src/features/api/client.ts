@@ -34,7 +34,7 @@ export type ApiResult<T> = { ok: true; data: T } | { ok: false; failure: ApiFail
 
 export interface ApiOptions {
   locale: Locale;
-  method?: 'GET' | 'POST' | 'DELETE';
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
   body?: unknown;
   /** Sent as the Idempotency-Key header. */
   idempotencyKey?: string;

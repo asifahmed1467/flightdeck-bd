@@ -9,7 +9,13 @@ import { formatDhakaTime } from '@/lib/time';
 const STEPS = ['arrive', 'checkin', 'security', 'boarding', 'onboard'] as const;
 
 /** A gentle walkthrough, open for first-time flyers and one tap away for everyone else. */
-export function FirstFlightGuide({ flight, open }: { flight: BoardingPassResponse['flight']; open: boolean }) {
+export function FirstFlightGuide({
+  flight,
+  open,
+}: {
+  flight: BoardingPassResponse['flight'];
+  open: boolean;
+}) {
   const { t, locale } = useI18n();
   const copy = t.pass.guide;
   const values = {

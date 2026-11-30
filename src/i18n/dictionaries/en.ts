@@ -6,6 +6,7 @@
 import { failures, search } from './en/search';
 import { checkout, pass, result } from './en/checkout';
 import { seats } from './en/seats';
+import { fleet, profile, routeMap, trips } from './en/tabs';
 
 export const en = {
   meta: {
@@ -41,29 +42,19 @@ export const en = {
     trips: {
       title: 'Your trips',
       intro: 'Upcoming and past trips, live flight status and boarding passes that work offline.',
-      placeholderTitle: 'No trips to show yet',
-      placeholderBody:
-        'Booking is not open yet, so there is nothing here. Once you book, your trips and boarding passes will appear on this page.',
     },
     fleet: {
       title: 'Our fleet',
       intro: 'Explore our aircraft in 3D: walk the cabin, compare seats and find the quietest row.',
-      placeholderTitle: 'The 3D fleet explorer is being built',
-      placeholderBody:
-        'You will be able to orbit each aircraft, peel back the roof to see the cabin and read its specifications here.',
     },
     routes: {
       title: 'Routes',
       intro:
         'Every domestic route on one animated map of Bangladesh, with flight times and what you will see on the way.',
-      placeholderTitle: 'The route map is being built',
-      placeholderBody:
-        'Route data is not connected yet. When it is, the map will show each route, its flight time and the sights from the window.',
     },
     profile: {
       title: 'Profile',
       intro: 'Your account, saved passengers, seat preferences and language.',
-      later: 'Saved passengers and seat preferences arrive in a later build.',
       languageHeading: 'Language',
       languageBody: 'Choose the language for the whole app. Your choice is remembered on this device.',
     },
@@ -213,6 +204,10 @@ export const en = {
   search,
   seats,
   checkout,
+  trips,
+  fleet,
+  routeMap,
+  profile,
   result,
   pass,
   states: {
