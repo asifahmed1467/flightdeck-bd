@@ -3,6 +3,8 @@
  * the same keys (enforced by the `Dictionary` type and dictionaries.test.ts).
  * Placeholders use `{name}` and are filled by `format()`.
  */
+import { failures, search } from './en/search';
+
 export const en = {
   meta: {
     description:
@@ -205,6 +207,8 @@ export const en = {
       },
     },
   },
+  failures,
+  search,
   states: {
     loading: 'Loading…',
     error: {

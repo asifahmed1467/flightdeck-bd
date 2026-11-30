@@ -1,5 +1,7 @@
 import type { Dictionary } from '../dictionary';
 
+import { failures, search } from './bn/search';
+
 /**
  * Bangla dictionary. Same keys and placeholders as `en`.
  * Pending review by a native speaker (PLAN.md §9).
@@ -205,6 +207,8 @@ export const bn: Dictionary = {
       },
     },
   },
+  failures,
+  search,
   states: {
     loading: 'লোড হচ্ছে…',
     error: {

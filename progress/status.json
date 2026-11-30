@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 55,
+    "percent": 59,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T09:50:10.149Z"
+    "updatedAt": "2026-11-30T09:56:40.430Z"
   },
   "agents": {
     "platform": {
@@ -11,14 +11,14 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "done",
-      "step": "note Testing deferred to the final pass (user instruction); typecheck only"
+      "step": "write src/server/bookings (create, expire, routes)"
     },
     "experience": {
       "name": "experience-engineer",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
-      "state": "done",
-      "step": "note Signup, login, profile session and logout built on mocks; typecheck green; testing deferred to final pass by user instruction"
+      "state": "working",
+      "step": "write Search form, 30-day fare strip, results and failure states; typecheck passes"
     }
   },
   "phases": [
@@ -211,11 +211,17 @@
           "id": "2.2",
           "owner": "experience",
           "title": "Search form, fare strip, results",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "src/features/search/search-experience.tsx",
+            "src/features/search/fare-strip.tsx",
+            "src/features/search/flight-card.tsx",
+            "src/components/states/failure-panel.tsx",
+            "src/features/api/client.ts"
+          ],
+          "note": "Built; untested by instruction (no tests/e2e run)",
+          "updatedAt": "2026-11-30T09:56:40.430Z"
         }
       ]
     },
@@ -257,7 +263,7 @@
           "percent": 0,
           "files": [],
           "note": "",
-          "updatedAt": "2026-11-30T09:49:08.569Z"
+          "updatedAt": "2026-11-30T09:53:00.394Z"
         },
         {
           "id": "4.2",
@@ -1144,6 +1150,24 @@
       "agent": "experience",
       "kind": "note",
       "text": "Signup, login, profile session and logout built on mocks; typecheck green; testing deferred to final pass by user instruction"
+    },
+    {
+      "t": "2026-11-30T09:52:06.920Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "Starting search UI (2.2)"
+    },
+    {
+      "t": "2026-11-30T09:53:00.394Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/bookings (create, expire, routes)"
+    },
+    {
+      "t": "2026-11-30T09:56:40.430Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "Search form, 30-day fare strip, results and failure states; typecheck passes"
     }
   ]
 }

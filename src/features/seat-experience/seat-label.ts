@@ -1,13 +1,10 @@
 import type { Seat } from '@/contracts/seat-map';
 import type { Locale } from '@/i18n/config';
+import { localDigits } from '@/i18n/digits';
 import { format, type Dictionary } from '@/i18n/dictionary';
 import { formatBDT } from '@/lib/money';
-import { toBanglaDigits } from '@/lib/numerals';
 
-/** Digits in the reader's numerals (column letters stay Latin). */
-export function localDigits(value: string | number, locale: Locale): string {
-  return locale === 'bn' ? toBanglaDigits(String(value)) : String(value);
-}
+export { localDigits };
 
 export type DisplayStatus = Seat['status'] | 'selected';
 

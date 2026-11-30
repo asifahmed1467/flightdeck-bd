@@ -1,7 +1,11 @@
 import type { Metadata } from 'next';
+import { connection } from 'next/server';
+import { Suspense } from 'react';
 
-import { PlaceholderPage } from '@/components/shell/placeholder-page';
+import { StitchProgress } from '@/components/states/stitch-progress';
+import { SearchExperience } from '@/features/search/search-experience';
 import { getI18n } from '@/i18n/get-locale';
+import { dhakaDateKey } from '@/lib/time';
 
 export async function generateMetadata(): Promise<Metadata> {
   const { t } = await getI18n();
@@ -10,5 +14,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 export default async function BookPage() {
   const { t } = await getI18n();
-  return <PlaceholderPage t={t} copy={t.pages.book} />;
+  // "Today" must be the request's Dhaka day, never the build's.
+  await connection();
+  const today = dhakaDateKey(new Date());
+  return (
+    <Suspense fallback={<StitchProgress label={t.states.loading} />}>
+      <SearchExperience today={today} />
+    </Suspense>
+  );
 }
