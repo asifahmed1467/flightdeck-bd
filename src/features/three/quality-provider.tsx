@@ -29,7 +29,10 @@ export interface QualityState {
   tier: QualityTier;
   /** Settings for 3D tiers; null when the tier is `fallback`. */
   settings: TierSettings | null;
-  /** `reduced` when the user prefers reduced motion: render still frames, no parallax. */
+  /**
+   * `reduced` when the user prefers reduced motion, or the GPU is emulated on
+   * the CPU (continuous frames would stall the forms): still frames, no parallax.
+   */
   motion: 'full' | 'reduced';
   reasons: string[];
   capabilities: DeviceCapabilities | null;
@@ -76,7 +79,7 @@ export function QualityProvider({ children }: { children: ReactNode }) {
       ready: true,
       tier,
       settings: tier === 'fallback' ? null : tierSettings[tier],
-      motion: capabilities.reducedMotion ? 'reduced' : 'full',
+      motion: capabilities.reducedMotion || capabilities.softwareRenderer ? 'reduced' : 'full',
       reasons: [...decision.reasons, ...cap.reasons],
       capabilities,
       demote,

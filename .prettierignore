@@ -6,6 +6,7 @@ coverage/
 playwright-report/
 test-results/
 drizzle/meta/
+public/mockServiceWorker.js
 pnpm-lock.yaml
 next-env.d.ts
 
