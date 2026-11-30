@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 23,
+    "percent": 27,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T09:08:14.163Z"
+    "updatedAt": "2026-11-30T09:12:34.991Z"
   },
   "agents": {
     "platform": {
@@ -11,7 +11,7 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "working",
-      "step": "test Mocks verified (173 tests), README for frontend, tests isolated from .env files"
+      "step": "test Schema (17 tables), migration 0000, seed proven on PGlite; real DB untouched"
     },
     "experience": {
       "name": "experience-engineer",
@@ -98,11 +98,16 @@
           "id": "1.2",
           "owner": "platform",
           "title": "Schema, migrations, seed",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "src/server/db/schema/index.ts",
+            "drizzle/0000_left_roxanne_simpson.sql",
+            "src/server/db/seed.ts",
+            "scripts/seed.ts"
+          ],
+          "note": "Done on PGlite; db:migrate and db:seed on real Neon await user approval",
+          "updatedAt": "2026-11-30T09:12:34.991Z"
         },
         {
           "id": "1.3",
@@ -980,6 +985,18 @@
       "agent": "platform",
       "kind": "test",
       "text": "Mocks verified (173 tests), README for frontend, tests isolated from .env files"
+    },
+    {
+      "t": "2026-11-30T09:08:50.473Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "Drizzle schema and shared network/fare/schedule config"
+    },
+    {
+      "t": "2026-11-30T09:12:34.991Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "Schema (17 tables), migration 0000, seed proven on PGlite; real DB untouched"
     }
   ]
 }

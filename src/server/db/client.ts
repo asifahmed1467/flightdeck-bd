@@ -6,7 +6,7 @@ import { env } from '@/env';
 import * as schema from './schema';
 
 export type Schema = typeof schema;
-export type Db = NeonDatabase<Schema>;
+export type Db = NeonDatabase<Schema> & { $client: Pool };
 
 let db: Db | undefined;
 
