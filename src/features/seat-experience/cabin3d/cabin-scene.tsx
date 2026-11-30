@@ -12,7 +12,15 @@ import { damp } from '@/features/three/parallax';
 import type { TierSettings } from '@/features/three/quality';
 
 import { Airframe } from './airframe';
-import { cabinGeometry, easeInOut, INTRO, unit, type CabinGeometry } from './cabin-geometry';
+import {
+  airframeExtent,
+  cabinGeometry,
+  easeInOut,
+  INTRO,
+  lerp,
+  unit,
+  type CabinGeometry,
+} from './cabin-geometry';
 import { Seats3D, type Clock } from './seats-3d';
 
 export interface CabinSceneProps {
@@ -27,7 +35,9 @@ export interface CabinSceneProps {
   intro: boolean;
   /** Where along the cabin to look: 0 = front, 1 = rear. */
   focus: RefObject<number>;
-  /** Changes whenever `focus` does, so a still scene redraws. */
+  /** Camera: zoom 0 = the whole aircraft, 1 = close over the seats; yaw orbits around it. */
+  view: RefObject<{ zoom: number; yaw: number }>;
+  /** Changes whenever `focus` or `view` does, so a still scene redraws. */
   focusKey: number;
   onPick: (seat: Seat) => void;
   onReady: () => void;
@@ -37,6 +47,7 @@ export interface CabinSceneProps {
 
 const FOV = 42;
 const LOOK = new Vector3(0, 0.85, 0.52).normalize();
+const UP = new Vector3(0, 1, 0);
 
 export default function CabinScene(props: CabinSceneProps) {
   const { settings, still } = props;
@@ -46,7 +57,7 @@ export default function CabinScene(props: CabinSceneProps) {
       aria-hidden="true"
       frameloop={still ? 'demand' : 'always'}
       dpr={maxDpr}
-      camera={{ position: [0, 8, 6], fov: FOV, near: 0.3, far: 200 }}
+      camera={{ position: [0, 8, 6], fov: FOV, near: 0.3, far: 400 }}
       gl={{ antialias: settings.antialias, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
@@ -75,8 +86,9 @@ function World(props: CabinSceneProps) {
     <>
       {/* First, so the others read this frame's time. */}
       <Director {...props} geometry={geometry} clock={clock} />
-      <hemisphereLight args={['#ffffff', '#8a7f6a', 1.8]} />
-      <directionalLight position={[6, 12, 4]} intensity={1.4} />
+      <hemisphereLight args={['#ffffff', '#7d8bb0', 1.7]} />
+      <directionalLight position={[6, 12, 4]} intensity={1.6} />
+      <directionalLight position={[-8, 5, -10]} intensity={0.6} color="#ffd9b0" />
       <Airframe
         type={aircraftType}
         geometry={geometry}
@@ -104,6 +116,7 @@ function Director({
   clock,
   still,
   focus,
+  view,
   focusKey,
   onReady,
   onContextLost,
@@ -112,6 +125,10 @@ function Director({
   const invalidate = useThree((state) => state.invalidate);
   const frames = useRef(0);
   const z = useRef<number | null>(null);
+  const zoom = useRef<number | null>(null);
+  const yaw = useRef<number | null>(null);
+  const extent = useMemo(() => airframeExtent(geometry), [geometry]);
+  const look = useMemo(() => new Vector3(), []);
   const eye = useMemo(() => new Vector3(), []);
   const target = useMemo(() => new Vector3(), []);
 
@@ -144,20 +161,31 @@ function Director({
     const lens = camera instanceof PerspectiveCamera ? camera.fov : FOV;
     // Far enough to see both windows, whatever the screen shape.
     const fit = (halfWidth + 0.7) / (Math.tan((lens * Math.PI) / 360) * aspect);
-    const distance = Math.min(18, Math.max(6, fit));
+    const close = Math.min(18, Math.max(6, fit));
+    // Far enough to see the whole aircraft, nose to tail and wing tip to wing tip.
+    const half = (Math.max(extent.length, extent.span) / 2) * 1.08;
+    const far = Math.max(close + 2, half / (Math.tan((lens * Math.PI) / 360) * Math.min(1, aspect)));
+    const settle = (ref: { current: number | null }, wanted: number, speed: number) => {
+      ref.current = still || ref.current === null ? wanted : damp(ref.current, wanted, speed, dt);
+      return ref.current;
+    };
+    const k = easeInOut(settle(zoom, view.current.zoom, 5));
+    const turn = settle(yaw, view.current.yaw, 6);
     const wanted = front + 2 + focus.current * Math.max(0, rear - front - 4);
-    z.current = still || z.current === null ? wanted : damp(z.current, wanted, 6, dt);
+    const along = settle(z, wanted, 6);
+    const distance = lerp(far, close, k);
 
-    target.set(0, 0, z.current);
-    eye.copy(LOOK).multiplyScalar(distance).add(target);
+    target.set(0, lerp(-0.6, 0, k), lerp(extent.centre, along, k));
+    look.copy(LOOK).applyAxisAngle(UP, turn);
+    eye.copy(look).multiplyScalar(distance).add(target);
     const t = still ? 1 : unit(clock.current / INTRO.flight);
     if (t < 1) {
       // The one hero move: from outside, off the nose, down into the cabin.
-      const k = easeInOut(t);
-      const outside = new Vector3(11, 5, front - 9);
-      camera.position.lerpVectors(outside, eye, k);
-      camera.position.y += Math.sin(k * Math.PI) * 3;
-      target.lerpVectors(new Vector3(0, 0, front + 3), target.clone(), k);
+      const e = easeInOut(t);
+      const outside = new Vector3(14, 4, extent.nose - 10);
+      camera.position.lerpVectors(outside, eye, e);
+      camera.position.y += Math.sin(e * Math.PI) * 4;
+      target.lerpVectors(new Vector3(0, 0, front + 3), target.clone(), e);
     } else {
       camera.position.copy(eye);
     }

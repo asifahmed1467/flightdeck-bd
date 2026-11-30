@@ -9,7 +9,7 @@ import { StitchProgress } from '@/components/states/stitch-progress';
 import { buttonClass } from '@/components/ui/button-styles';
 import { AIRCRAFT_PHOTOS } from '@/config/media';
 import type { CabinClass } from '@/contracts/common';
-import { FlightDetailSchema } from '@/contracts/flight';
+import { FlightDetailSchema, type FlightDetail } from '@/contracts/flight';
 import type { PassengerCounts } from '@/contracts/search';
 import type { Seat, SeatMapResponse } from '@/contracts/seat-map';
 import { useApiQuery } from '@/features/api/use-api-query';
@@ -25,6 +25,7 @@ import { HoldBar } from './hold-bar';
 import type { SeatPreferences } from './preferences';
 import { ScoreCard } from './score-card';
 import { SeatMap2D } from './seat-map-2d';
+import { SeatPassPreview } from './seat-pass-preview';
 import { alternativesFor, bestSeats, toggleSeat } from './selection-model';
 import { TakenPanel } from './taken-panel';
 import { heldSeatNos, useHold } from './use-hold';
@@ -101,6 +102,7 @@ function Loader(props: SeatExperienceProps) {
       <Chooser
         {...props}
         map={map.data}
+        detail={detail.data}
         depAt={detail.data?.depAt}
         arrAt={detail.data?.arrAt}
         refresh={map.refresh}
@@ -115,11 +117,13 @@ function Chooser({
   passengers,
   returnPath,
   map,
+  detail,
   depAt,
   arrAt,
   refresh,
 }: SeatExperienceProps & {
   map: SeatMapResponse;
+  detail: FlightDetail | undefined;
   depAt: string | undefined;
   arrAt: string | undefined;
   refresh: () => Promise<void>;
@@ -346,6 +350,14 @@ function Chooser({
         </div>
 
         <aside className="flex flex-col gap-4">
+          {chosen.length > 0 ? (
+            <SeatPassPreview
+              seats={chosen}
+              focusNo={shown?.seatNo}
+              onFocus={setInspected}
+              detail={detail}
+            />
+          ) : null}
           <BestSeatPanel onPick={pickBest} disabled={hold.busy} />
           {exitWithMinors ? (
             <p

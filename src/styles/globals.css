@@ -255,25 +255,6 @@
  * Visual polish applied to shared classes, so every option, button and card
  * gets it. All colours come from the brand tokens.
  */
-body {
-  background-image:
-    radial-gradient(
-      60rem 32rem at 0% 0%,
-      color-mix(in srgb, var(--brand-primary) 14%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      50rem 30rem at 100% 8%,
-      color-mix(in srgb, var(--brand-accent) 11%, transparent),
-      transparent 70%
-    ),
-    radial-gradient(
-      60rem 36rem at 50% 100%,
-      color-mix(in srgb, var(--brand-thread) 12%, transparent),
-      transparent 70%
-    );
-  background-attachment: fixed;
-}
 header.border-b {
   border-top: 4px solid transparent;
   border-image: linear-gradient(90deg, var(--brand-primary), var(--brand-accent), var(--brand-thread)) 1;
@@ -326,22 +307,323 @@ h1.text-display {
   animation: cloud-scroll 60s linear infinite;
 }
 
-/* A sky-coloured page instead of white. */
-body {
+/*
+ * A living sky behind every page: a soft dawn-to-noon wash on <html>, with
+ * three blurred brand-coloured lights drifting slowly behind the content.
+ * The body is transparent so the lights (fixed, z-index -1) show through.
+ */
+html {
+  background-color: var(--brand-surface);
   background-image:
     radial-gradient(
-      60rem 34rem at 0% 0%,
-      color-mix(in srgb, var(--brand-primary) 26%, transparent),
+      70rem 40rem at 0% 0%,
+      color-mix(in srgb, var(--brand-primary) 30%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      52rem 32rem at 100% 10%,
+      60rem 36rem at 100% 12%,
       color-mix(in srgb, var(--brand-accent) 22%, transparent),
       transparent 70%
     ),
     radial-gradient(
-      64rem 38rem at 50% 100%,
-      color-mix(in srgb, var(--brand-thread) 24%, transparent),
+      70rem 40rem at 50% 100%,
+      color-mix(in srgb, var(--brand-thread) 26%, transparent),
       transparent 70%
+    ),
+    linear-gradient(
+      165deg,
+      color-mix(in srgb, var(--brand-surface) 80%, white),
+      var(--brand-surface) 45%,
+      color-mix(in srgb, var(--brand-surface) 85%, var(--brand-accent))
     );
+  background-attachment: fixed;
+  min-height: 100%;
+  overflow-x: clip;
+}
+body {
+  background: transparent;
+}
+body::before,
+body::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  width: 70vmax;
+  height: 70vmax;
+  border-radius: 50%;
+  filter: blur(90px);
+  opacity: 0.5;
+  pointer-events: none;
+}
+body::before {
+  top: -25vmax;
+  left: -20vmax;
+  background: radial-gradient(circle, color-mix(in srgb, var(--brand-primary) 60%, transparent), transparent 65%);
+  animation: blob-a 30s ease-in-out infinite alternate;
+}
+body::after {
+  bottom: -30vmax;
+  right: -20vmax;
+  background: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--brand-accent) 50%, transparent),
+    color-mix(in srgb, var(--brand-thread) 25%, transparent) 40%,
+    transparent 65%
+  );
+  animation: blob-b 36s ease-in-out infinite alternate;
+}
+@keyframes blob-a {
+  to {
+    translate: 30vw 25vh;
+    scale: 1.25;
+  }
+}
+@keyframes blob-b {
+  to {
+    translate: -35vw -30vh;
+    scale: 0.85;
+  }
+}
+
+/* Frosted-glass cards and bars, so the drifting lights glow through. */
+.rounded-card.bg-surface-raised,
+header.bg-surface-raised {
+  background-color: color-mix(in srgb, var(--brand-surface-raised) 80%, transparent);
+  backdrop-filter: blur(16px) saturate(1.4);
+}
+
+/* Landing hero. */
+.hero-frame {
+  box-shadow: 0 30px 60px -30px color-mix(in srgb, var(--brand-primary) 70%, transparent);
+}
+.hero-aurora {
+  background: conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--brand-primary) 80%, transparent),
+    color-mix(in srgb, var(--brand-accent) 70%, transparent),
+    color-mix(in srgb, var(--brand-thread) 70%, transparent),
+    color-mix(in srgb, var(--brand-primary) 80%, transparent)
+  );
+  filter: blur(60px);
+}
+.hero-rays {
+  background: repeating-conic-gradient(
+    from 0deg,
+    color-mix(in srgb, var(--sun) 55%, transparent) 0deg 6deg,
+    transparent 6deg 22deg
+  );
+  mask-image: radial-gradient(circle, black 10%, transparent 60%);
+}
+.hero-spark {
+  background: white;
+  box-shadow: 0 0 10px 3px color-mix(in srgb, var(--brand-thread) 70%, white);
+}
+.hero-comet {
+  filter: drop-shadow(0 0 6px white);
+}
+.hero-cta {
+  position: relative;
+  overflow: hidden;
+}
+.hero-cta::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(100deg, transparent 30%, rgb(255 255 255 / 0.45) 50%, transparent 70%);
+  translate: -120% 0;
+  animation: cta-shine 3.6s var(--ease-gentle) 1.2s infinite;
+}
+
+@keyframes aurora {
+  0% {
+    transform: rotate(0deg) scale(1);
+  }
+  50% {
+    transform: rotate(180deg) scale(1.2);
+  }
+  100% {
+    transform: rotate(360deg) scale(1);
+  }
+}
+@keyframes sun-rays {
+  to {
+    rotate: 360deg;
+  }
+}
+@keyframes sun-pulse {
+  50% {
+    scale: 1.06;
+    filter: brightness(1.08);
+  }
+}
+@keyframes twinkle {
+  0%,
+  100% {
+    opacity: 0.25;
+    scale: 0.7;
+  }
+  50% {
+    opacity: 1;
+    scale: 1.4;
+  }
+}
+@keyframes float-up {
+  0% {
+    translate: 0 30px;
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.9;
+  }
+  100% {
+    translate: 12px -160px;
+    opacity: 0;
+  }
+}
+@keyframes contrail {
+  0%,
+  100% {
+    opacity: 0.9;
+  }
+  50% {
+    opacity: 0.5;
+  }
+}
+@keyframes glint {
+  0% {
+    translate: -80px 0;
+    opacity: 0;
+  }
+  10% {
+    opacity: 1;
+  }
+  45%,
+  100% {
+    translate: 380px 0;
+    opacity: 0;
+  }
+}
+@keyframes route-draw {
+  to {
+    stroke-dashoffset: -180;
+  }
+}
+@keyframes route-comet {
+  from {
+    stroke-dashoffset: 60;
+  }
+  to {
+    stroke-dashoffset: -1000;
+  }
+}
+@keyframes rise-in {
+  from {
+    translate: 0 24px;
+    opacity: 0;
+  }
+}
+@keyframes cta-shine {
+  40%,
+  100% {
+    translate: 120% 0;
+  }
+}
+@utility animate-aurora {
+  animation: aurora 40s ease-in-out infinite;
+}
+@utility animate-sun-rays {
+  animation: sun-rays 80s linear infinite;
+}
+@utility animate-sun-pulse {
+  animation: sun-pulse 5s ease-in-out infinite;
+}
+@utility animate-twinkle {
+  animation: twinkle 3s ease-in-out infinite;
+}
+@utility animate-float-up {
+  animation: float-up 7s ease-in infinite;
+}
+@utility animate-contrail {
+  animation: contrail 2.4s ease-in-out infinite;
+}
+@utility animate-glint {
+  animation: glint 6s ease-in-out 2.5s infinite;
+}
+@utility animate-route-draw {
+  animation: route-draw 6s linear infinite;
+}
+@utility animate-route-comet {
+  animation: route-comet 5s ease-in-out 0.8s infinite;
+}
+@utility animate-rise-in {
+  animation: rise-in 0.9s var(--ease-gentle) 0.3s both;
+}
+
+/* The 3D cabin's stage: open sky above, warm light below. */
+.sky-stage {
+  background:
+    radial-gradient(
+      ellipse 80% 50% at 50% 105%,
+      color-mix(in srgb, var(--brand-thread) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(ellipse 60% 40% at 80% 0%, rgb(255 255 255 / 0.6), transparent 70%),
+    linear-gradient(
+      180deg,
+      color-mix(in srgb, var(--brand-primary) 45%, var(--brand-surface)),
+      color-mix(in srgb, var(--brand-primary) 18%, var(--brand-surface)) 55%,
+      var(--brand-surface-raised)
+    );
+}
+
+/*
+ * Boarding pass: airline band, notches cut where the stub tears off, and a
+ * soft shadow (drop-shadow, because the mask would clip a box-shadow).
+ */
+.ticket-shadow {
+  filter: drop-shadow(0 18px 24px color-mix(in srgb, var(--brand-primary) 35%, transparent));
+}
+.ticket-band {
+  background: linear-gradient(
+    100deg,
+    var(--brand-thread),
+    color-mix(in srgb, var(--brand-thread) 55%, white)
+  );
+  color: var(--brand-ink);
+}
+.ticket-notch {
+  --notch: 13px;
+  --notch-y: calc(100% - 5.5rem);
+  mask:
+    radial-gradient(circle var(--notch) at 0 var(--notch-y), transparent 98%, black) left / 51% 100% no-repeat,
+    radial-gradient(circle var(--notch) at 100% var(--notch-y), transparent 98%, black) right / 51% 100%
+      no-repeat;
+}
+.ticket-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgb(255 255 255 / 0.55) 50%, transparent 65%);
+  translate: -110% 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ticket-shine::after {
+    animation: cta-shine 1.6s var(--ease-gentle) 0.6s 1;
+  }
+}
+.ticket-chip {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.25rem;
+  border-radius: 9999px;
+  background: var(--brand-primary);
+  padding: 0 0.85rem;
+  font-size: var(--text-small);
+  font-weight: 600;
+  color: var(--brand-on-primary);
+}
+.ticket-chip:disabled {
+  opacity: 0.35;
 }

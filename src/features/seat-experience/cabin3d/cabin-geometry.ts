@@ -63,9 +63,28 @@ export function rowSpan(geometry: CabinGeometry, rows: readonly number[]) {
   return { centre: (from + to) / 2, length: to - from + ROW_UNIT };
 }
 
-export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+/** Height of the hull's axis above the cabin floor. */
+export const HULL_AXIS = 0.3;
+/** Nose and tail cone lengths, in hull radii. */
+export const NOSE_RADII = 1.9;
+export const TAIL_RADII = 2.7;
+/** Span of one wing panel, beyond the hull. */
+export const WING_SPAN = 6.5;
+
+export const hullRadius = (geometry: CabinGeometry) => geometry.halfWidth + 0.18;
+
+/** The whole aircraft's footprint: nose tip, tail tip and wing tips. */
+export function airframeExtent(geometry: CabinGeometry) {
+  const radius = hullRadius(geometry);
+  const nose = geometry.front - radius * NOSE_RADII;
+  const tail = geometry.rear + radius * TAIL_RADII;
+  return { nose, tail, centre: (nose + tail) / 2, length: tail - nose, span: 2 * (radius + WING_SPAN) };
+}
+
+export const easeInOut =(t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
 export const easeOutBack = (t: number) => 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2;
 export const unit = (t: number) => Math.min(1, Math.max(0, t));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 
 /** Intro timeline in seconds. */
 export const INTRO = {

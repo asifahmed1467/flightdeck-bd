@@ -1,9 +1,9 @@
 /** GET /api/boarding-pass/:pnr (contracts/boarding-pass.ts): confirmed bookings, owner only. */
 import { and, eq, lt } from 'drizzle-orm';
 
+import { BOARDING_GROUPS, BOARDING_MINUTES, GATE_CLOSES_MINUTES } from '../../config/boarding';
 import { layoutSeats } from '../../config/fleet';
 import { BoardingPassResponseSchema } from '../../contracts/boarding-pass';
-import type { CabinClass } from '../../contracts/common';
 import { requireUser } from '../auth/session';
 import type { BookingSeatDeps } from '../bookings/expire';
 import { findOwnBooking, type PnrContext } from '../bookings/lookup';
@@ -20,15 +20,10 @@ import { signQrToken } from './qr';
 
 export const BOARDING_PASS_RATE_RULE: RateRule = { name: 'boarding-pass-user', limit: 60, windowSeconds: 60 };
 
-const BOARDING_MINUTES = 40;
-const GATE_CLOSES_MINUTES = 20;
 /** A token stays verifiable this long after arrival, to cover delays. */
 const TOKEN_GRACE_SECONDS = 24 * 60 * 60;
 
-const GROUPS = { BIZ: 'PRIORITY', POSH: 'PRIORITY', STD: '1', LITE: '2' } as const satisfies Record<
-  CabinClass,
-  string
->;
+const GROUPS = BOARDING_GROUPS;
 
 export type BoardingPassDeps = Omit<BookingSeatDeps, 'now'> & {
   qrSecret: () => string;
