@@ -7,8 +7,8 @@ import { getI18n } from '@/i18n/get-locale';
 export async function generateMetadata(): Promise<Metadata> {
   const { locale, t } = await getI18n();
   return {
-    title: { absolute: `${t.landing.metaTitle} · ${brandName(locale)}` },
-    description: t.landing.intro,
+    title: { absolute: `${brandName(locale)} · ${t.landing.metaTitle}` },
+    description: t.meta.description,
     alternates: { canonical: '/' },
   };
 }

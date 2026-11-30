@@ -1,5 +1,5 @@
 export const landing = {
-  metaTitle: 'See your seat before you fly',
+  metaTitle: 'Book domestic flights across Bangladesh',
   headline: 'See your seat before you fly',
   intro:
     'Domestic flights across Bangladesh. Walk into the cabin in 3D, check the view from your window, then pay in taka.',

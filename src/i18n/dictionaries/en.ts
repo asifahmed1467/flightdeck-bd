@@ -13,9 +13,11 @@ import { fleet, profile, routeMap, trips } from './en/tabs';
 
 export const en = {
   meta: {
+    /** The site's bio: search results and link previews. */
     description:
-      'Book domestic flights across Bangladesh and preview your seat, your window view and your boarding pass before you pay.',
-  },
+      "Bangladesh's modern domestic flight booking. Compare fares, choose your exact seat in an interactive 3D cabin, pay securely in taka and keep your boarding pass on your phone.",
+    /** One line under the headline on the share image. */
+    tagline: 'Compare fares, choose your exact seat in 3D and pay securely in taka.',  },
   common: {
     skipToContent: 'Skip to main content',
     homeLink: '{brand} home',

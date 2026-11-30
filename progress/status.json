@@ -1394,6 +1394,12 @@
       "agent": "orchestrator",
       "kind": "edit",
       "text": "Promo code at checkout applied server-side at booking creation (and kept on trip change); new navy/orange palette; landing hero redesigned around the route network map."
+    },
+    {
+      "t": "2026-11-30T19:29:23.805Z",
+      "agent": "orchestrator",
+      "kind": "edit",
+      "text": "Share image redesigned (navy, route map, sample pass) and site bio/title rewritten in en and bn; no contract change."
     }
   ]
 }
