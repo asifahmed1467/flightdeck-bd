@@ -16,17 +16,17 @@ import type { LiveryId } from './liveries/types';
 export type Hex = `#${string}`;
 
 export interface BrandColors {
-  /** Deep aviation navy: primary actions, active navigation. */
+  /** Bright sky blue on the navy theme: primary actions, links, active navigation. */
   primary: Hex;
-  /** Darker primary for hover/pressed states and dense text on light surfaces. */
+  /** Stronger (lighter) primary for hover states and headings on the dark surfaces. */
   primaryStrong: Hex;
   /** Text and icons placed on `primary`. */
   onPrimary: Hex;
-  /** Burnt-orange accent: key calls to action, focus rings, important badges. */
+  /** Sunrise-orange accent: key calls to action, focus rings, important badges. */
   accent: Hex;
   /** Text and icons placed on `accent`. */
   onAccent: Hex;
-  /** Light cool-grey page background. */
+  /** Deep midnight-navy page background (the site uses a dark theme). */
   surface: Hex;
   /** Cards and bars that sit on the page background. */
   surfaceRaised: Hex;
@@ -61,6 +61,11 @@ export interface Brand {
   /** Short code shown in compact spaces (e.g. the boarding pass). */
   code: string;
   colors: BrandColors;
+  /**
+   * Inside the 3D aircraft. Kept separate from the site's colours: cabins are light even
+   * when the website uses a dark theme.
+   */
+  cabin: { wall: Hex; panel: Hex; floor: Hex; trim: Hex; fabric: Hex };
   /** Default aircraft livery (see src/config/liveries). */
   defaultLivery: LiveryId;
   pattern: StitchPattern;
@@ -73,22 +78,23 @@ export const brand = {
   name: { en: 'ASIF AIR', bn: 'আসিফ এয়ার' },
   code: 'ASF',
   colors: {
-    primary: '#0b4a8f',
-    primaryStrong: '#072f5f',
-    onPrimary: '#ffffff',
-    accent: '#c2410c',
-    onAccent: '#ffffff',
-    surface: '#f3f6fa',
-    surfaceRaised: '#ffffff',
-    surfaceSunken: '#e7edf5',
-    ink: '#0b1730',
-    inkMuted: '#4a5670',
-    line: '#d5dde8',
-    thread: '#e0a526',
-    success: '#147a3e',
-    warning: '#8a4b08',
-    danger: '#b91c1c',
+    primary: '#5fb0ff',
+    primaryStrong: '#9dcdff',
+    onPrimary: '#06142b',
+    accent: '#ff8a3d',
+    onAccent: '#1a0b00',
+    surface: '#0a1a33',
+    surfaceRaised: '#11284d',
+    surfaceSunken: '#071328',
+    ink: '#eef3fb',
+    inkMuted: '#a8b6cf',
+    line: '#29466f',
+    thread: '#f2b84b',
+    success: '#4ade80',
+    warning: '#fbbf24',
+    danger: '#ff8080',
   },
+  cabin: { wall: '#eef3fa', panel: '#ffffff', floor: '#c4d2e6', trim: '#b4c4da', fabric: '#3a4866' },
   defaultLivery: 'nokshi-river',
   pattern: { stitch: 7, gap: 5, weight: 2 },
   radius: { control: 12, card: 20 },

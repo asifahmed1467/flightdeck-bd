@@ -74,19 +74,20 @@ export function Landing({ t, locale }: { t: Dictionary; locale: Locale }) {
               {copy.book}
             </Link>
           </div>
-          <ul className="mt-2 grid gap-4 border-t border-on-primary/15 pt-6 sm:grid-cols-3">
+          <ul className="mt-2 grid gap-4 border-t border-line pt-6 sm:grid-cols-3">
             {highlights.map(([key, item]) => (
               <li key={key} className="flex flex-col gap-1">
                 <Icon name={key} className="text-thread" />
-                <span className="text-small font-semibold text-on-primary">{item.title}</span>
-                <span className="text-small text-on-primary/70">{item.body}</span>
+                <span className="text-small font-semibold text-ink">{item.title}</span>
+                <span className="text-small text-ink-muted">{item.body}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="relative min-h-[24rem] md:min-h-0">
-          <div className="absolute inset-0 p-4 md:p-8">
+        <div className="relative flex flex-col md:block">
+          {/* Phones: map, then the pass below it. Wider screens: the pass floats over the map. */}
+          <div className="relative h-[24rem] px-4 pt-12 pb-2 md:absolute md:inset-0 md:h-auto md:p-8">
             <HeroNetwork locale={locale} />
           </div>
           <p className="hero-chip absolute top-4 right-4 rounded-full px-3 py-1 text-small font-semibold md:top-8 md:right-8">
@@ -95,7 +96,7 @@ export function Landing({ t, locale }: { t: Dictionary; locale: Locale }) {
           {/* A sample boarding pass floating over the map. */}
           <div
             aria-hidden="true"
-            className="hero-pass absolute bottom-5 left-5 w-60 overflow-hidden rounded-2xl motion-safe:animate-float md:bottom-10 md:left-2"
+            className="hero-pass relative mx-auto mb-8 w-64 overflow-hidden rounded-2xl motion-safe:animate-float md:absolute md:bottom-10 md:left-2 md:mx-0 md:mb-0 md:w-60"
           >
             <div className="ticket-band flex items-center justify-between px-4 py-2 text-[0.7rem] font-bold tracking-wider uppercase">
               <span>{brandName(locale)}</span>
@@ -146,7 +147,7 @@ export function Landing({ t, locale }: { t: Dictionary; locale: Locale }) {
               style={{ animationDelay: `${String(0.1 * index)}s` }}
             >
               <span className="flex items-center justify-between">
-                <span className="flex size-11 items-center justify-center rounded-xl bg-primary/8 text-primary">
+                <span className="flex size-11 items-center justify-center rounded-xl bg-primary/15 text-primary">
                   <Icon name={key} />
                 </span>
                 <span aria-hidden="true" className="text-[2rem] leading-none font-black text-line">

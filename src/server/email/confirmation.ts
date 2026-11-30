@@ -69,7 +69,8 @@ async function compose(db: Database, bookingId: string) {
     .map(([k, v]) => `<tr><th align="left">${escapeHtml(k)}</th><td>${escapeHtml(v)}</td></tr>`)
     .join('');
   const html =
-    `<div lang="${locale}" style="color:${brand.colors.ink}">` +
+    // The panel brings its own background, so the brand's light text stays readable on any client.
+    `<div lang="${locale}" style="background:${brand.colors.surface};color:${brand.colors.ink};padding:24px;border-radius:12px">` +
     `<h1 style="color:${brand.colors.primary}">${escapeHtml(brand.name[locale])}</h1>` +
     `<p>${escapeHtml(copy.intro)}</p><table cellpadding="6">${table}</table>` +
     `<p>${escapeHtml(copy.outro)}</p></div>`;

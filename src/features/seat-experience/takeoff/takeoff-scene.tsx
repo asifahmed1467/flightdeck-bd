@@ -204,7 +204,8 @@ function Flight({
             position={[0, -1.04, 0]}
           >
             <boxGeometry args={[0.22, 0.01, 1.8]} />
-            <meshBasicMaterial color={brand.colors.surface} />
+            {/* Runway centre line: painted white, so the lightest brand colour. */}
+            <meshBasicMaterial color={brand.colors.ink} />
           </mesh>
         </group>
       ))}

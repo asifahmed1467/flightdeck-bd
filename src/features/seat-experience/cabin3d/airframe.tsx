@@ -130,7 +130,7 @@ export function Airframe(props: Props) {
     <group>
       <mesh position={[0, -0.04, middle]}>
         <boxGeometry args={[halfWidth * 2, 0.08, length]} />
-        <meshLambertMaterial color={colors.surfaceSunken} />
+        <meshLambertMaterial color={brand.cabin.floor} />
       </mesh>
       {/* Aisle runner with a running stitch. */}
       {Array.from({ length: Math.floor(length / 0.5) }, (_, i) => (
@@ -152,7 +152,7 @@ export function Airframe(props: Props) {
           <cylinderGeometry
             args={[radius * 0.985, radius * 0.985, length, segments, 1, true, CROWN, 2 * (Math.PI - CROWN)]}
           />
-          <meshLambertMaterial color={colors.surface} side={BackSide} />
+          <meshLambertMaterial color={brand.cabin.wall} side={BackSide} />
         </mesh>
       </group>
       <GlassRoof radius={radius} length={length} middle={middle} segments={segments} />
@@ -191,7 +191,7 @@ export function Airframe(props: Props) {
       {(
         [
           ...layout.galleys.map((f) => ({ ...f, side: -1, colour: colors.thread })),
-          ...layout.lavatories.map((f) => ({ ...f, side: 1, colour: colors.inkMuted })),
+          ...layout.lavatories.map((f) => ({ ...f, side: 1, colour: brand.cabin.fabric })),
         ] as const
       ).map((f) => (
         <mesh
