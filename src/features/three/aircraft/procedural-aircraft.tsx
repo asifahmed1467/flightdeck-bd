@@ -69,7 +69,7 @@ export function ProceduralAircraft({
       </mesh>
 
       {/* Nose cone and cockpit glazing. */}
-      <mesh position={[0, -0.02, -L / 2]} scale={[1, 0.96, 2.1]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -L / 2]} scale={[1, 2.1, 0.96]}>
         <sphereGeometry args={[R, segments, Math.max(8, segments / 2), 0, Math.PI * 2, 0, Math.PI / 2]} />
         <Material color={livery.body} roughness={0.45} metalness={0.1} />
       </mesh>
@@ -80,7 +80,7 @@ export function ProceduralAircraft({
 
       {/* Upswept tail cone. */}
       <mesh position={[0, R * 0.22, L / 2 + 0.85]} rotation={[Math.PI / 2 - 0.12, 0, 0]}>
-        <cylinderGeometry args={[R, R * 0.22, 1.7, segments, 1, true]} />
+        <cylinderGeometry args={[R * 0.22, R, 1.7, segments, 1, true]} />
         <Material color={livery.body} roughness={0.45} metalness={0.1} side={DoubleSide} />
       </mesh>
       <mesh position={[0, R * 0.42, L / 2 + 1.7]}>
