@@ -1,22 +1,24 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 0,
-    "phase": "0 Setup",
-    "updatedAt": "2026-11-30T05:24:03.042Z"
+    "percent": 18,
+    "phase": "0 Setup (gate passed)",
+    "updatedAt": "2026-11-30T05:51:15.157Z"
   },
   "agents": {
     "platform": {
       "name": "platform-engineer",
       "model": "claude-opus-5-5",
       "effort": "medium",
-      "state": "idle"
+      "state": "idle",
+      "step": "bash git commit feat(0.2) bfe4260 (own paths only)"
     },
     "experience": {
       "name": "experience-engineer",
       "model": "claude-opus-5-5",
       "effort": "medium",
-      "state": "idle"
+      "state": "done",
+      "step": "note Committed 748ef12 (task 0.3)"
     }
   },
   "phases": [
@@ -28,41 +30,49 @@
           "id": "0.1",
           "owner": "platform",
           "title": "Next.js + TS strict + tooling",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "package.json",
+            "tsconfig.json",
+            "eslint.config.mjs",
+            "vitest.config.mts",
+            "next.config.ts"
+          ],
+          "note": "Next 16.4.6 + TS 6.0.3 strict + ESLint 10 + Vitest 5; gate green",
+          "updatedAt": "2026-11-30T05:33:46.665Z"
         },
         {
           "id": "0.2",
           "owner": "platform",
           "title": "env.ts, Drizzle + Neon, Upstash, AppError",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "src/env.ts",
+            "src/server/errors.ts",
+            "src/server/with-api.ts",
+            "src/lib/money.ts",
+            "src/lib/time.ts"
+          ],
+          "note": "env/db/redis/sentry/errors/withApi/money/time; lint red only from experience WIP",
+          "updatedAt": "2026-11-30T05:45:32.902Z"
         },
         {
           "id": "0.3",
           "owner": "experience",
           "title": "Tokens, fonts, i18n, tab shell",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
-        },
-        {
-          "id": "0.4",
-          "owner": "experience",
-          "title": "/dev/build iPhone 18 Pro Max viewer",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "src/config/brand.ts",
+            "src/styles/globals.css",
+            "src/i18n/dictionary.ts",
+            "src/components/shell/app-shell.tsx",
+            "app/layout.tsx"
+          ],
+          "note": "Tokens, fonts, en/bn i18n, shell + tab bar; lint/typecheck/test/build green",
+          "updatedAt": "2026-11-30T05:49:18.407Z"
         }
       ]
     },
@@ -262,6 +272,504 @@
       "agent": "orchestrator",
       "kind": "note",
       "text": "Delegating 0.1 to platform; 0.2-0.4 start in parallel once the skeleton exists"
+    },
+    {
+      "t": "2026-11-30T05:24:31.084Z",
+      "agent": "platform",
+      "kind": "read",
+      "text": "CLAUDE.md, PLAN.md, agent definition"
+    },
+    {
+      "t": "2026-11-30T05:25:22.426Z",
+      "agent": "platform",
+      "kind": "note",
+      "text": "Pinned TypeScript 6.0.3: typescript-eslint 8.74 peer requires <6.1 (TS 7.0.2 is latest)"
+    },
+    {
+      "t": "2026-11-30T05:26:51.556Z",
+      "agent": "orchestrator",
+      "kind": "edit",
+      "text": "Removed task 0.4: no /dev/build page or phone viewer (user correction)"
+    },
+    {
+      "t": "2026-11-30T05:27:12.866Z",
+      "agent": "platform",
+      "kind": "note",
+      "text": "Pinned TypeScript 6.0.3: typescript-eslint 8.74 peer requires <6.1 (TS 7.0.2 is latest)"
+    },
+    {
+      "t": "2026-11-30T05:27:12.961Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "package.json (scripts)"
+    },
+    {
+      "t": "2026-11-30T05:27:13.066Z",
+      "agent": "platform",
+      "kind": "bash",
+      "text": "pnpm add next 16.4.6, react 19.3.1, zod, drizzle-orm, neon, upstash, sentry"
+    },
+    {
+      "t": "2026-11-30T05:29:28.784Z",
+      "agent": "platform",
+      "kind": "blocked",
+      "text": "pnpm add -D: ERR_PNPM_IGNORED_BUILDS (esbuild); resolving via build approval"
+    },
+    {
+      "t": "2026-11-30T05:29:48.952Z",
+      "agent": "platform",
+      "kind": "bash",
+      "text": "pnpm approve-builds esbuild (pnpm-workspace.yaml allowBuilds)"
+    },
+    {
+      "t": "2026-11-30T05:29:49.059Z",
+      "agent": "platform",
+      "kind": "note",
+      "text": "ESLint 10 unsupported by eslint-config-next plugins (react, import, jsx-a11y peers ^9); using ESLint 9.39.5"
+    },
+    {
+      "t": "2026-11-30T05:30:15.257Z",
+      "agent": "platform",
+      "kind": "bash",
+      "text": "Removed vite-tsconfig-paths (tsconfck peer TS ^5); Vite 8 resolve.tsconfigPaths is native"
+    },
+    {
+      "t": "2026-11-30T05:30:31.705Z",
+      "agent": "platform",
+      "kind": "read",
+      "text": "node_modules/next/dist/docs eslint.md: eslint-config-next 16.4 officially supports ESLint 10; reverting to 10.16.0"
+    },
+    {
+      "t": "2026-11-30T05:30:34.307Z",
+      "agent": "platform",
+      "kind": "bash",
+      "text": "pnpm add -D eslint 10.16.0 (peer warnings only, documented as expected by Next)"
+    },
+    {
+      "t": "2026-11-30T05:31:08.576Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "tsconfig.json (strict, noUncheckedIndexedAccess, @/* -> src/*, no baseUrl for TS6)"
+    },
+    {
+      "t": "2026-11-30T05:31:08.676Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "next.config.ts"
+    },
+    {
+      "t": "2026-11-30T05:31:08.865Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "app/layout.tsx, app/page.tsx placeholders"
+    },
+    {
+      "t": "2026-11-30T05:31:32.866Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "eslint.config.mjs (next vitals + TS strictTypeChecked, no-explicit-any error, kit ignored)"
+    },
+    {
+      "t": "2026-11-30T05:31:32.960Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": ".prettierrc.json, .prettierignore (kit + progress ignored)"
+    },
+    {
+      "t": "2026-11-30T05:31:33.080Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "vitest.config.mts + next.config.test.ts smoke test"
+    },
+    {
+      "t": "2026-11-30T05:31:33.198Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": ".vercelignore (monitor, progress, docs, .claude excluded)"
+    },
+    {
+      "t": "2026-11-30T05:31:42.436Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "pnpm typecheck: pass"
+    },
+    {
+      "t": "2026-11-30T05:31:50.638Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "pnpm test: 1 file, 2 tests pass (Vitest 5.1.2)"
+    },
+    {
+      "t": "2026-11-30T05:32:07.942Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "pnpm lint: pass"
+    },
+    {
+      "t": "2026-11-30T05:32:28.971Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "verified: explicit any is a lint error; monitor/ ignored by ESLint"
+    },
+    {
+      "t": "2026-11-30T05:33:15.715Z",
+      "agent": "platform",
+      "kind": "gate",
+      "text": "pnpm build: pass (Next 16.4.6 Turbopack, / and /_not-found static)"
+    },
+    {
+      "t": "2026-11-30T05:33:15.810Z",
+      "agent": "platform",
+      "kind": "edit",
+      "text": "package.json typecheck = next typegen && tsc (works on fresh clone without .next)"
+    },
+    {
+      "t": "2026-11-30T05:33:45.599Z",
+      "agent": "platform",
+      "kind": "gate",
+      "text": "clean-state gate: typecheck, lint, format:check, test, build all pass"
+    },
+    {
+      "t": "2026-11-30T05:33:46.665Z",
+      "agent": "platform",
+      "kind": "bash",
+      "text": "git commit chore(0.1) tooling"
+    },
+    {
+      "t": "2026-11-30T05:34:02.183Z",
+      "agent": "platform",
+      "kind": "bash",
+      "text": "git commit .gitattributes (eol=lf; core.autocrlf=true would break prettier --check)"
+    },
+    {
+      "t": "2026-11-30T05:34:51.769Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "0.1 reported done; delegated 0.2 (platform) and 0.3 (experience) in parallel"
+    },
+    {
+      "t": "2026-11-30T05:34:57.155Z",
+      "agent": "platform",
+      "kind": "read",
+      "text": "docs/env.example"
+    },
+    {
+      "t": "2026-11-30T05:35:16.114Z",
+      "agent": "experience",
+      "kind": "read",
+      "text": "CLAUDE.md, PLAN.md, agent definition, configs"
+    },
+    {
+      "t": "2026-11-30T05:36:16.974Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/errors.test.ts (test first)"
+    },
+    {
+      "t": "2026-11-30T05:36:17.087Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/with-api.test.ts (test first)"
+    },
+    {
+      "t": "2026-11-30T05:36:46.377Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/errors.ts (AppError, 12 codes, EN/BN safe messages, toAppError)"
+    },
+    {
+      "t": "2026-11-30T05:38:18.121Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/env.test.ts (test first)"
+    },
+    {
+      "t": "2026-11-30T05:38:18.250Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/env.ts (lazy per-group Zod validation + boot check)"
+    },
+    {
+      "t": "2026-11-30T05:38:46.867Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/observability.ts (Sentry no-op without SENTRY_DSN)"
+    },
+    {
+      "t": "2026-11-30T05:38:46.987Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/with-api.ts (request id, locale, envelope, no stacks)"
+    },
+    {
+      "t": "2026-11-30T05:40:06.734Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/db/schema/index.ts (empty entry point)"
+    },
+    {
+      "t": "2026-11-30T05:40:06.855Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/db/client.ts (lazy Neon Pool + Drizzle, no fallback)"
+    },
+    {
+      "t": "2026-11-30T05:40:06.956Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/redis.ts (lazy Upstash client, telemetry off)"
+    },
+    {
+      "t": "2026-11-30T05:40:07.063Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "drizzle.config.ts (UNPOOLED for migrate, generate works offline)"
+    },
+    {
+      "t": "2026-11-30T05:40:07.163Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "instrumentation.ts (boot env check + Sentry init, nodejs only)"
+    },
+    {
+      "t": "2026-11-30T05:40:07.257Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/env.public.ts (NEXT_PUBLIC_SENTRY_DSN)"
+    },
+    {
+      "t": "2026-11-30T05:40:07.368Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": ".env.example (no dev-build-viewer flag)"
+    },
+    {
+      "t": "2026-11-30T05:40:07.466Z",
+      "agent": "platform",
+      "kind": "edit",
+      "text": "src/env.ts: prefilled .env.example keys don't mark a group as in use; test added"
+    },
+    {
+      "t": "2026-11-30T05:40:33.315Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "Plan: brand.ts -> CSS vars -> Tailwind @theme; next/font/google Hind Siliguri + Outfit; cookie-based locale"
+    },
+    {
+      "t": "2026-11-30T05:40:40.581Z",
+      "agent": "platform",
+      "kind": "edit",
+      "text": "observability.ts: Sentry 11 has no sendDefaultPii; use dataCollection (no bodies/cookies/user info)"
+    },
+    {
+      "t": "2026-11-30T05:41:14.731Z",
+      "agent": "experience",
+      "kind": "test",
+      "text": "brand contrast tests"
+    },
+    {
+      "t": "2026-11-30T05:41:40.984Z",
+      "agent": "platform",
+      "kind": "edit",
+      "text": "eslint --fix + prettier on 0.2 files; my files lint clean (src/styles/tokens.ts any error is experience's WIP)"
+    },
+    {
+      "t": "2026-11-30T05:42:22.523Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "src/i18n (config, en, bn, dictionary, get-locale, provider, tests)"
+    },
+    {
+      "t": "2026-11-30T05:42:39.515Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/lib/money.test.ts, src/lib/time.test.ts (test first)"
+    },
+    {
+      "t": "2026-11-30T05:42:39.609Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/lib/money.ts (formatBDT, lakh grouping, bn numerals), numerals.ts, time.ts (Asia/Dhaka)"
+    },
+    {
+      "t": "2026-11-30T05:42:51.984Z",
+      "agent": "platform",
+      "kind": "edit",
+      "text": "money.test.ts: fixed wrong expectation for 10^16 taka grouping (impl was right)"
+    },
+    {
+      "t": "2026-11-30T05:43:16.067Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "vitest src/lib + env + server: 50 tests pass"
+    },
+    {
+      "t": "2026-11-30T05:43:25.313Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "db:generate works offline (0 tables); db:migrate without DATABASE_URL fails with clear EnvError"
+    },
+    {
+      "t": "2026-11-30T05:43:51.190Z",
+      "agent": "platform",
+      "kind": "gate",
+      "text": "pnpm build passes with no secrets set"
+    },
+    {
+      "t": "2026-11-30T05:44:38.521Z",
+      "agent": "platform",
+      "kind": "test",
+      "text": "next start: no env -> 200; CRON_SECRET=short -> boot EnvError naming keys, requests 500"
+    },
+    {
+      "t": "2026-11-30T05:45:26.095Z",
+      "agent": "platform",
+      "kind": "gate",
+      "text": "typecheck pass, test 93/93 pass, build pass; lint fails only in experience WIP (language-switcher.tsx, tokens.ts)"
+    },
+    {
+      "t": "2026-11-30T05:45:32.902Z",
+      "agent": "platform",
+      "kind": "bash",
+      "text": "git commit feat(0.2) bfe4260 (own paths only)"
+    },
+    {
+      "t": "2026-11-30T05:45:42.133Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "app shell, tab bar, top nav, 5 tab pages, loading/error/not-found/global-error"
+    },
+    {
+      "t": "2026-11-30T05:47:30.318Z",
+      "agent": "experience",
+      "kind": "edit",
+      "text": "Fixed lint (cookie helper, typed tokens), NEXT_LOCALE cookie per platform; prettier"
+    },
+    {
+      "t": "2026-11-30T05:48:00.143Z",
+      "agent": "experience",
+      "kind": "bash",
+      "text": "pnpm build passed (all routes dynamic, cookie locale)"
+    },
+    {
+      "t": "2026-11-30T05:49:01.632Z",
+      "agent": "experience",
+      "kind": "test",
+      "text": "lint+typecheck+test+build green; curl smoke: / 307->/book, 5 tabs 200, 404 designed, bn via cookie and Accept-Language"
+    },
+    {
+      "t": "2026-11-30T05:49:18.407Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "Committed 748ef12 (task 0.3)"
+    },
+    {
+      "t": "2026-11-30T05:49:49.909Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "gate: pnpm lint started"
+    },
+    {
+      "t": "2026-11-30T05:49:50.172Z",
+      "agent": "orchestrator",
+      "kind": "test",
+      "text": "gate: pnpm lint FAIL"
+    },
+    {
+      "t": "2026-11-30T05:49:50.290Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "gate: pnpm typecheck started"
+    },
+    {
+      "t": "2026-11-30T05:49:50.537Z",
+      "agent": "orchestrator",
+      "kind": "test",
+      "text": "gate: pnpm typecheck FAIL"
+    },
+    {
+      "t": "2026-11-30T05:49:50.665Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "gate: pnpm test started"
+    },
+    {
+      "t": "2026-11-30T05:49:50.973Z",
+      "agent": "orchestrator",
+      "kind": "test",
+      "text": "gate: pnpm test FAIL"
+    },
+    {
+      "t": "2026-11-30T05:49:51.095Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "gate: pnpm build started"
+    },
+    {
+      "t": "2026-11-30T05:49:51.407Z",
+      "agent": "orchestrator",
+      "kind": "test",
+      "text": "gate: pnpm build FAIL"
+    },
+    {
+      "t": "2026-11-30T05:49:57.038Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "Previous gate FAIL lines are invalid (log redirect error, checks never ran); rerunning"
+    },
+    {
+      "t": "2026-11-30T05:49:57.370Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "gate: pnpm lint started"
+    },
+    {
+      "t": "2026-11-30T05:50:15.353Z",
+      "agent": "orchestrator",
+      "kind": "test",
+      "text": "gate: pnpm lint PASS"
+    },
+    {
+      "t": "2026-11-30T05:50:15.456Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "gate: pnpm typecheck started"
+    },
+    {
+      "t": "2026-11-30T05:50:21.673Z",
+      "agent": "orchestrator",
+      "kind": "test",
+      "text": "gate: pnpm typecheck PASS"
+    },
+    {
+      "t": "2026-11-30T05:50:21.794Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "gate: pnpm test started"
+    },
+    {
+      "t": "2026-11-30T05:50:24.327Z",
+      "agent": "orchestrator",
+      "kind": "test",
+      "text": "gate: pnpm test PASS"
+    },
+    {
+      "t": "2026-11-30T05:50:24.442Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "gate: pnpm build started"
+    },
+    {
+      "t": "2026-11-30T05:50:41.011Z",
+      "agent": "orchestrator",
+      "kind": "test",
+      "text": "gate: pnpm build PASS"
+    },
+    {
+      "t": "2026-11-30T05:51:15.157Z",
+      "agent": "orchestrator",
+      "kind": "gate",
+      "text": "Phase 0 gate passed: lint, typecheck, 95 tests, build; waiting for user's continue"
     }
   ]
 }
