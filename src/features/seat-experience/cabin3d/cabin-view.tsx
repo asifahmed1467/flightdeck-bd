@@ -8,6 +8,8 @@ import { SceneErrorBoundary } from '@/features/three/scene-error-boundary';
 import { useI18n } from '@/i18n/i18n-provider';
 
 import { SeatLegend } from '../seat-legend';
+import { introSeen, markIntroSeen } from '../takeoff/intro-memory';
+import { TakeoffIntro } from '../takeoff/takeoff-intro';
 import type { CabinSceneProps } from './cabin-scene';
 
 // three.js and the cabin live in their own chunk, requested only for 3D tiers.
@@ -19,12 +21,16 @@ type Props = Pick<CabinSceneProps, 'aircraftType' | 'liveryId' | 'seats' | 'sele
   /** Whether the fly-in has already been shown on this page. */
   introPlayed: boolean;
   onIntroPlayed: () => void;
+  /** Set when choosing seats on a flight: adds the take-off, once per session. */
+  flightId?: string;
+  /** Departure time, for the take-off sky. */
+  depAt?: string | undefined;
 };
 
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 
 /** The 3D cabin with its scroll controls. The 2D grid is its accessible equal. */
-export function CabinView({ focusRow, introPlayed, onIntroPlayed, ...scene }: Props) {
+export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depAt, ...scene }: Props) {
   const { t } = useI18n();
   const copy = t.seats.cabin;
   const { settings, motion, fallBack, demote } = useQuality();
@@ -39,7 +45,20 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, ...scene }: Pr
   const focus = useRef(position);
   const [painted, setPainted] = useState(false);
   // Decided once per mount, so the intro is not cut short when it is recorded.
-  const [intro] = useState(!introPlayed);
+  const [intro, setIntro] = useState(() => !introPlayed && !(flightId && introSeen(flightId)));
+  const [takingOff, setTakingOff] = useState(() => Boolean(flightId) && intro && motion === 'full');
+  const [takeoffAt] = useState(() => depAt ?? new Date().toISOString());
+  useEffect(() => {
+    if (intro && flightId) markIntroSeen(flightId);
+  }, [intro, flightId]);
+  const land = useCallback(() => {
+    setTakingOff(false);
+  }, []);
+  const skip = useCallback(() => {
+    // Straight to the seats: no take-off and no fly-in.
+    setIntro(false);
+    setTakingOff(false);
+  }, []);
   const box = useRef<HTMLDivElement>(null);
   const lastY = useRef<number | null>(null);
 
@@ -62,7 +81,7 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, ...scene }: Pr
     return () => {
       node.removeEventListener('wheel', wheel);
     };
-  }, []);
+  }, [takingOff]);
 
   function drag(event: PointerEvent) {
     if (lastY.current === null) return;
@@ -87,6 +106,17 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, ...scene }: Pr
   }, [demote]);
 
   if (!settings) return null;
+  if (takingOff) {
+    return (
+      <TakeoffIntro
+        aircraftType={scene.aircraftType}
+        liveryId={scene.liveryId}
+        depAt={takeoffAt}
+        onDone={land}
+        onSkip={skip}
+      />
+    );
+  }
 
   return (
     <div className="flex flex-col gap-3">

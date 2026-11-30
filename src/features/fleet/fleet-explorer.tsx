@@ -171,6 +171,7 @@ function Viewer({ type, liveryId }: { type: AircraftType; liveryId: LiveryId }) 
                 >
                   <AircraftScene
                     shape={type.kind}
+                    lengthM={type.specs.lengthM}
                     liveryId={liveryId}
                     settings={settings}
                     still={motion === 'reduced'}

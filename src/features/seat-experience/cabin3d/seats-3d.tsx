@@ -2,10 +2,12 @@
 
 import { useFrame, type ThreeEvent } from '@react-three/fiber';
 import { useEffect, useMemo, useRef, type RefObject } from 'react';
-import { BoxGeometry, Color, InstancedMesh, Object3D, PlaneGeometry, type Material } from 'three';
+import { Color, InstancedMesh, Object3D, PlaneGeometry, type Material } from 'three';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 
 import type { Seat } from '@/contracts/seat-map';
+import { fabricTexture } from '@/features/three/fabric-texture';
 
 import type { DisplayStatus } from '../seat-label';
 import { easeOutBack, INTRO, SEAT_WIDTH, unit, type CabinGeometry } from './cabin-geometry';
@@ -28,14 +30,15 @@ interface Props {
 const TAP_SLOP = 8;
 
 function seatShapes() {
-  const cushion = new BoxGeometry(SEAT_WIDTH, 0.16, 0.46).translate(0, 0.28, 0);
-  const back = new BoxGeometry(SEAT_WIDTH, 0.5, 0.13).translate(0, 0.5, 0.28);
-  const arms = [-1, 1].map((side) =>
-    new BoxGeometry(0.05, 0.1, 0.4).translate((side * SEAT_WIDTH) / 2, 0.39, 0.03),
-  );
-  const shell = mergeGeometries([cushion, back, ...arms]);
+  const box = (w: number, h: number, d: number) =>
+    new RoundedBoxGeometry(w, h, d, 2, Math.min(w, h, d) * 0.35);
+  const cushion = box(SEAT_WIDTH, 0.16, 0.46).translate(0, 0.28, 0);
+  const back = box(SEAT_WIDTH, 0.5, 0.13).translate(0, 0.5, 0.28);
+  const headrest = box(SEAT_WIDTH * 0.66, 0.17, 0.15).translate(0, 0.79, 0.28);
+  const arms = [-1, 1].map((side) => box(0.05, 0.1, 0.4).translate((side * SEAT_WIDTH) / 2, 0.39, 0.03));
+  const shell = mergeGeometries([cushion, back, headrest, ...arms]);
   const top = new PlaneGeometry(SEAT_WIDTH * 0.84, 0.42).rotateX(-Math.PI / 2).translate(0, 0.365, 0);
-  for (const part of [cushion, back, ...arms]) part.dispose();
+  for (const part of [cushion, back, headrest, ...arms]) part.dispose();
   return { shell, top };
 }
 
@@ -146,7 +149,13 @@ function SeatGroup({
         }}
         frustumCulled={false}
       >
-        <meshLambertMaterial color={shellColour} transparent opacity={0} />
+        <meshStandardMaterial
+          color={shellColour}
+          map={fabricTexture()}
+          roughness={0.9}
+          transparent
+          opacity={0}
+        />
       </instancedMesh>
       <instancedMesh ref={top} args={[shapes.top, undefined, count]} onClick={pick} frustumCulled={false}>
         <meshBasicMaterial map={seatTexture(classCode, status)} transparent opacity={0} toneMapped={false} />

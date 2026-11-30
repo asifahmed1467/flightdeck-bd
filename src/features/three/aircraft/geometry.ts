@@ -56,15 +56,34 @@ export const shapeSpecs: Record<AircraftShape, ShapeSpec> = {
   },
 };
 
-/** Extruded flat panel from a polygon, centred on its thickness. */
-export function panelGeometry(points: [number, number][], thickness: number): ExtrudeGeometry {
+/** Body length each shape is drawn for, in metres. */
+const DRAWN_FOR: Record<AircraftShape, number> = { turboprop: 27.2, jet: 39.5 };
+
+/** How much longer than the base shape this type's cabin is. */
+export function cabinStretch(type: { kind: AircraftShape; specs: { lengthM: number } }): number {
+  return type.specs.lengthM / DRAWN_FOR[type.kind];
+}
+
+/** Extruded panel from a polygon, centred on its thickness. `rounded` softens the edges. */
+export function panelGeometry(
+  points: [number, number][],
+  thickness: number,
+  rounded = false,
+): ExtrudeGeometry {
   const shape = new Shape();
   points.forEach(([x, y], index) => {
     if (index === 0) shape.moveTo(x, y);
     else shape.lineTo(x, y);
   });
   shape.closePath();
-  const geometry = new ExtrudeGeometry(shape, { depth: thickness, bevelEnabled: false });
+  const geometry = new ExtrudeGeometry(shape, {
+    depth: thickness,
+    bevelEnabled: rounded,
+    bevelThickness: thickness * 0.35,
+    bevelSize: thickness * 0.35,
+    bevelOffset: -thickness * 0.35,
+    bevelSegments: 3,
+  });
   geometry.translate(0, 0, -thickness / 2);
   return geometry;
 }

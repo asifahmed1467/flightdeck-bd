@@ -6,13 +6,15 @@ import { useEffect } from 'react';
 
 import { getLivery, type LiveryId } from '@/config/liveries';
 import { AdaptiveDpr } from '@/features/three/adaptive-dpr';
-import type { AircraftShape } from '@/features/three/aircraft/geometry';
+import { cabinStretch, type AircraftShape } from '@/features/three/aircraft/geometry';
 import { ProceduralAircraft } from '@/features/three/aircraft/procedural-aircraft';
 import type { TierSettings } from '@/features/three/quality';
 
 export interface AircraftSceneProps {
   shape: AircraftShape;
   liveryId: LiveryId;
+  /** Real body length, so a longer type looks longer. */
+  lengthM: number;
   settings: TierSettings;
   /** Reduced motion: no slow turn and no spinning propellers. */
   still: boolean;
@@ -22,7 +24,7 @@ export interface AircraftSceneProps {
 
 /** One aircraft to orbit. The hero motion is a slow turntable. */
 export default function AircraftScene(props: AircraftSceneProps) {
-  const { settings, still, shape, liveryId } = props;
+  const { settings, still, shape, liveryId, lengthM } = props;
   const maxDpr = Math.max(settings.dpr.min, Math.min(window.devicePixelRatio, settings.dpr.max));
   return (
     <Canvas
@@ -38,6 +40,7 @@ export default function AircraftScene(props: AircraftSceneProps) {
       <directionalLight position={[6, 10, 4]} intensity={1.5} />
       <ProceduralAircraft
         shape={shape}
+        stretch={cabinStretch({ kind: shape, specs: { lengthM } })}
         livery={getLivery(liveryId)}
         segments={settings.segments}
         animate={!still}

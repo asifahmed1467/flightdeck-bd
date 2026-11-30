@@ -15,6 +15,8 @@ export interface ProceduralAircraftProps {
   livery: Livery;
   /** Radial segments for round parts (quality tier). */
   segments?: number;
+  /** Cabin length relative to the base shape (see cabinStretch). */
+  stretch?: number;
   /** Spin propellers and blink the strobe. */
   animate?: boolean;
   /** Red/green wing-tip lights and a white strobe (dawn, dusk, night). */
@@ -31,15 +33,18 @@ export function ProceduralAircraft({
   shape,
   livery,
   segments = 24,
+  stretch = 1,
   animate = true,
   navLights = false,
   lowCost = false,
 }: ProceduralAircraftProps) {
   const spec = shapeSpecs[shape];
-  const L = spec.cabinLength;
+  const L = spec.cabinLength * stretch;
+  /** The tail moves back with a longer cabin. */
+  const finZ = spec.fin.zFront + (L - spec.cabinLength) / 2;
 
   const geo = useMemo(() => {
-    const wing = panelGeometry(spec.wing.planform, spec.wing.thickness);
+    const wing = panelGeometry(spec.wing.planform, spec.wing.thickness, true);
     const s = spec.stabiliser;
     const stab = panelGeometry(
       [
@@ -49,6 +54,7 @@ export function ProceduralAircraft({
         [0, -s.rootChord / 2],
       ],
       0.05,
+      true,
     );
     return { wing, stab, fin: finGeometry() };
   }, [spec]);
@@ -65,13 +71,13 @@ export function ProceduralAircraft({
       {/* Cabin: open cylinder carrying the livery wrap; u = 0 faces up. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <cylinderGeometry args={[R, R, L, segments, 1, true]} />
-        <Material map={fuselageMap} roughness={0.45} metalness={0.1} />
+        <Material map={fuselageMap} roughness={0.3} metalness={0.25} />
       </mesh>
 
       {/* Nose cone and cockpit glazing. */}
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -L / 2]} scale={[1, 2.1, 0.96]}>
         <sphereGeometry args={[R, segments, Math.max(8, segments / 2), 0, Math.PI * 2, 0, Math.PI / 2]} />
-        <Material color={livery.body} roughness={0.45} metalness={0.1} />
+        <Material color={livery.body} roughness={0.3} metalness={0.25} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -L / 2]} scale={[1.005, 2.1, 0.965]}>
         <sphereGeometry args={[R, segments, 6, 0, Math.PI * 2, Math.PI * 0.16, Math.PI * 0.16]} />
@@ -81,7 +87,7 @@ export function ProceduralAircraft({
       {/* Upswept tail cone. */}
       <mesh position={[0, R * 0.22, L / 2 + 0.85]} rotation={[Math.PI / 2 - 0.12, 0, 0]}>
         <cylinderGeometry args={[R * 0.22, R, 1.7, segments, 1, true]} />
-        <Material color={livery.body} roughness={0.45} metalness={0.1} side={DoubleSide} />
+        <Material color={livery.body} roughness={0.3} metalness={0.25} side={DoubleSide} />
       </mesh>
       <mesh position={[0, R * 0.42, L / 2 + 1.7]}>
         <sphereGeometry args={[R * 0.22, Math.max(8, segments / 2), 6]} />
@@ -101,10 +107,33 @@ export function ProceduralAircraft({
         </mesh>
       ))}
 
+      {/* Belly fairing where the wing meets the body. */}
+      <mesh
+        position={[0, spec.wing.y * 0.82, spec.wing.z - 0.1]}
+        scale={[1.5, shape === 'jet' ? 0.5 : 0.38, 3.4]}
+      >
+        <sphereGeometry args={[R * 0.62, segments, 10]} />
+        <Material color={livery.body} roughness={0.35} metalness={0.2} />
+      </mesh>
+
+      {shape === 'jet'
+        ? [1, -1].map((side) => (
+            // Upturned wing tips.
+            <mesh
+              key={`tip${side}`}
+              position={[side * (wingTipX + 0.05), spec.wing.y + 0.2, spec.wing.z + 1.12]}
+              rotation={[-0.45, 0, -side * 0.28]}
+            >
+              <boxGeometry args={[0.035, 0.46, 0.2]} />
+              <Material color={livery.primary} roughness={0.35} metalness={0.2} />
+            </mesh>
+          ))
+        : null}
+
       {/* Vertical fin with the livery tail texture. */}
       <mesh
         geometry={geo.fin}
-        position={[0, R * 0.55, spec.fin.zFront]}
+        position={[0, R * 0.55, finZ]}
         rotation={[0, -Math.PI / 2, 0]}
         scale={[spec.fin.length, spec.fin.height, 0.08]}
       >
@@ -118,7 +147,7 @@ export function ProceduralAircraft({
           geometry={geo.stab}
           position={
             spec.stabiliser.tTail
-              ? [0, finTop - 0.02, spec.fin.zFront + spec.fin.length * 0.75]
+              ? [0, finTop - 0.02, finZ + spec.fin.length * 0.75]
               : [0, R * 0.35, L / 2 + 1.2]
           }
           rotation={[-Math.PI / 2, 0, 0]}
@@ -230,6 +259,19 @@ function Turbofans({ livery, segments, wingY, wingZ, Material }: EngineProps) {
           <mesh rotation={[-Math.PI / 2, 0, 0]}>
             <cylinderGeometry args={[0.3, 0.26, 1.2, segments, 1, true]} />
             <Material color={livery.engine} roughness={0.45} metalness={0.25} side={DoubleSide} />
+          </mesh>
+          {/* Polished intake lip, exhaust nozzle and spinner. */}
+          <mesh position={[0, 0, -0.6]}>
+            <torusGeometry args={[0.295, 0.028, 8, segments]} />
+            <meshStandardMaterial color="#c9ced3" roughness={0.2} metalness={0.9} />
+          </mesh>
+          <mesh position={[0, 0, 0.72]} rotation={[Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[0.17, 0.42, segments]} />
+            <meshStandardMaterial color="#6d7379" roughness={0.35} metalness={0.8} />
+          </mesh>
+          <mesh position={[0, 0, -0.64]} rotation={[-Math.PI / 2, 0, 0]}>
+            <coneGeometry args={[0.08, 0.16, segments]} />
+            <meshStandardMaterial color="#c9ced3" roughness={0.25} metalness={0.8} />
           </mesh>
           <mesh position={[0, 0, -0.58]}>
             <circleGeometry args={[0.29, segments]} />
