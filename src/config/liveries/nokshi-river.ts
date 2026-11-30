@@ -2,11 +2,11 @@ import { fuselageTexture, stitchAttrs, tailTexture, TAIL_SIZE } from './svg';
 import type { Livery } from './types';
 
 const c = {
-  primary: '#1d5872',
-  secondary: '#d99a1e',
-  body: '#f4f4ef',
-  stitch: '#f4f4ef',
-  engine: '#cfd6d8',
+  primary: '#2447d8',
+  secondary: '#ff8a00',
+  body: '#ffffff',
+  stitch: '#ffd23f',
+  engine: '#d6246e',
   window: '#14232b',
 } as const;
 
