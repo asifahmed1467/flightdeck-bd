@@ -1,20 +1,41 @@
-# Nokshi Air: Claude Code starter kit
+# Nokshi Air (flightdeck-bd)
 
-| File | What it is |
-|---|---|
-| `PLAN.md` | Full product, architecture, data model, error handling, phases, launch plan |
-| `CLAUDE.md` | Rules Claude Code follows on every turn |
-| `.claude/agents/platform-engineer.md` | Agent 1: backend, DB, payments, seat locks (Opus 5.5, medium) |
-| `.claude/agents/experience-engineer.md` | Agent 2: UI, 3D, animation, seat experience (Opus 5.5, medium) |
-| `.claude/settings.json` | Main session on Opus 5.5, medium effort, safe permissions |
-| `KICKOFF_PROMPT.md` | Prompt 1 (kickoff) + one prompt per phase |
-| `progress/status.json` | Live progress file the agents update after every step |
-| `monitor/agent-monitor.html` | Standalone live visualisation of the agents working (not part of the app) |
-| `docs/env.example` | Every environment variable you will need |
+A flight booking web app for Bangladesh domestic routes, built around choosing a seat you can preview. It uses a demo brand and its own demo inventory; it is not affiliated with any airline.
 
-## Start
-1. Create an empty folder, `git init`, copy this kit into it.
-2. On Vercel: create the project, then add **Neon Postgres** and **Upstash Redis** from the Marketplace (Storage). Pull env with `vercel env pull .env.local`.
-3. Sandbox accounts: SSLCommerz (sandbox), Ably, Resend, Sentry.
-4. `claude --model claude-opus-5-5`, paste Prompt 1 from `KICKOFF_PROMPT.md`.
-5. In a second terminal: `npx serve . -l 4321`, then open `http://localhost:4321/monitor/agent-monitor.html` next to Claude Code (or on your phone on the same Wi-Fi) to watch the agents live.
+## Features
+
+- Search eight airports with a 30-day fare calendar, in English and Bangla, with prices in ৳
+- 3D cabin and accessible 2D seat map, Seat Score with reasons, live window view
+- Ten-minute seat holds backed by Redis and a database uniqueness constraint
+- Checkout, SSLCommerz payment integration, QR boarding pass and shareable story image
+- Trips, fleet explorer, route map, profile and offline boarding passes
+- White-label branding and liveries from `src/config`
+
+## Stack
+
+Next.js (App Router), TypeScript, Tailwind CSS, React Three Fiber, Drizzle ORM, Neon Postgres, Upstash Redis, Zod, Vitest and Playwright.
+
+## Run locally
+
+Requires Node 24 or newer and pnpm.
+
+```bash
+pnpm install
+cp .env.example .env.local   # fill in your own values
+pnpm db:migrate
+pnpm db:seed
+pnpm dev
+```
+
+To try the app on demo data without a backend, set `NEXT_PUBLIC_API_MOCKING=enabled` in `.env.local`.
+
+## Project status
+
+In development, not ready for real bookings.
+
+- Type check, production build and format check pass.
+- Unit tests: 299 of 300 pass. Lint reports 16 errors. The browser tests have not been completed on the current code.
+- SSLCommerz, Ably and Resend have not been exercised against the real services.
+- Bangla copy needs a native review, and the privacy notice is a draft.
+
+See `docs/production-checklist.md` before deploying, and `PLAN.md` for the full specification.
