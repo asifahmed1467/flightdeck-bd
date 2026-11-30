@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 18,
-    "phase": "0 Setup (gate passed)",
-    "updatedAt": "2026-11-30T05:51:15.157Z"
+    "percent": 15,
+    "phase": "1 Foundation",
+    "updatedAt": "2026-11-30T05:54:35.421Z"
   },
   "agents": {
     "platform": {
@@ -17,7 +17,7 @@
       "name": "experience-engineer",
       "model": "claude-opus-5-5",
       "effort": "medium",
-      "state": "done",
+      "state": "idle",
       "step": "note Committed 748ef12 (task 0.3)"
     }
   },
@@ -83,7 +83,7 @@
         {
           "id": "1.1",
           "owner": "platform",
-          "title": "Contracts, schema, seed, auth",
+          "title": "Contracts + MSW mocks",
           "state": "todo",
           "percent": 0,
           "files": [],
@@ -92,8 +92,38 @@
         },
         {
           "id": "1.2",
+          "owner": "platform",
+          "title": "Schema, migrations, seed",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "1.3",
+          "owner": "platform",
+          "title": "Auth: Argon2id, sessions, rate limit",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "1.4",
           "owner": "experience",
-          "title": "Login/signup, 3D hero, quality tiers",
+          "title": "QualityProvider, 3D hero, 2.5D fallback",
+          "state": "todo",
+          "percent": 0,
+          "files": [],
+          "note": "",
+          "updatedAt": null
+        },
+        {
+          "id": "1.5",
+          "owner": "experience",
+          "title": "Signup + login pages, gate E2E",
           "state": "todo",
           "percent": 0,
           "files": [],
@@ -770,6 +800,18 @@
       "agent": "orchestrator",
       "kind": "gate",
       "text": "Phase 0 gate passed: lint, typecheck, 95 tests, build; waiting for user's continue"
+    },
+    {
+      "t": "2026-11-30T05:53:15.979Z",
+      "agent": "orchestrator",
+      "kind": "bash",
+      "text": "Phase 1: installing 3D, MSW, Argon2, PGlite and Playwright dependencies"
+    },
+    {
+      "t": "2026-11-30T05:54:35.421Z",
+      "agent": "orchestrator",
+      "kind": "note",
+      "text": "Phase 1 split into 5 tasks; delegating 1.1 (platform) and 1.4 (experience) in parallel"
     }
   ]
 }
