@@ -37,8 +37,8 @@ import {
   unlockSeats,
   userHoldIds,
 } from './locks';
-import type { HoldStore } from './store';
-import { sweepExpiredHolds } from './sweep';
+import { guarded, type HoldStore } from './store';
+import { type ExpireBookings, sweepExpiredHolds } from './sweep';
 
 export const HOLD_RATE_RULE: RateRule = { name: 'holds-user', limit: 20, windowSeconds: 60 };
 
@@ -47,7 +47,6 @@ const PENDING_SECONDS = 30;
 /** How long a finished key keeps answering with its hold. */
 const IDEMPOTENCY_SECONDS = 24 * 60 * 60;
 const PENDING_POLLS = 10;
-const STORE_TIMEOUT_MS = 3000;
 const DB_TIMEOUT_MS = 5000;
 /** Expired holds cleared after a new hold, so releases are announced between cron runs. */
 const SWEEP_AFTER_HOLD = 5;
@@ -59,6 +58,8 @@ export type HoldDeps = {
   store: HoldStore;
   rateLimit: RateLimitStore;
   publisher: RealtimePublisher;
+  /** Frees the seats of unpaid bookings whose time is up (all flights, or one). */
+  expireBookings?: ExpireBookings;
   now?: () => Date;
   retry?: RetryOptions;
   sleep?: (ms: number) => Promise<void>;
@@ -69,29 +70,6 @@ type Idempotency = { hash: string; holdId: string; done: boolean };
 const reply = (record: HoldRecord, status: number) =>
   // `parse` drops the owner's user id.
   Response.json(HoldSchema.parse(record), { status, headers: { 'cache-control': 'no-store' } });
-
-/** Any store failure becomes "try again": a hold is never assumed. */
-function guarded(store: HoldStore): HoldStore {
-  const wrap =
-    <A extends unknown[], R>(operation: (...args: A) => Promise<R>) =>
-    async (...args: A): Promise<R> => {
-      try {
-        return await withTimeout(operation(...args), STORE_TIMEOUT_MS);
-      } catch (cause) {
-        throw new AppError('UPSTREAM_UNAVAILABLE', { cause, retryAfterSeconds: 5 });
-      }
-    };
-  return {
-    setNx: wrap(store.setNx),
-    set: wrap(store.set),
-    getMany: wrap(store.getMany),
-    deleteIfEquals: wrap(store.deleteIfEquals),
-    delete: wrap(store.delete),
-    schedule: wrap(store.schedule),
-    due: wrap(store.due),
-    unschedule: wrap(store.unschedule),
-  };
-}
 
 export function createHoldHandlers(deps: HoldDeps) {
   const now = deps.now ?? (() => new Date());
@@ -146,6 +124,7 @@ export function createHoldHandlers(deps: HoldDeps) {
     try {
       const refused = await lockSeats(store, holdId, wanted);
       if (refused.length > 0) throw await seatTaken(data, refused);
+      await deps.expireBookings?.({ flightId }, SWEEP_AFTER_HOLD * 2);
       // Checked after locking, so a sale that finished meanwhile is not missed.
       const sold = await read((db) => loadSoldSeats(db, flightId, seatNos));
       if (sold.length > 0) throw await seatTaken(data, sold);
@@ -215,7 +194,10 @@ export function createHoldHandlers(deps: HoldDeps) {
         throw error;
       }
       await deps.publisher.publish({ name: 'seat.held', flightId, seatNos, holdId });
-      await sweepExpiredHolds({ ...deps, store, now }, SWEEP_AFTER_HOLD).catch((error: unknown) => {
+      await Promise.all([
+        sweepExpiredHolds({ ...deps, store, now }, SWEEP_AFTER_HOLD),
+        deps.expireBookings?.({}, SWEEP_AFTER_HOLD),
+      ]).catch((error: unknown) => {
         console.warn('[holds] sweep failed', error);
       });
       return reply(record, 201);

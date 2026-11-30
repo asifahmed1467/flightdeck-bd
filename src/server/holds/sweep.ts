@@ -16,6 +16,8 @@ export type SweepDeps = {
   now: () => Date;
 };
 
+export type ExpireBookings = (filter: { flightId?: string }, limit: number) => Promise<number>;
+
 /** Returns how many expired holds were cleared. */
 export async function sweepExpiredHolds(deps: SweepDeps, limit: number): Promise<number> {
   const { store, publisher } = deps;

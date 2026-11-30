@@ -1,4 +1,5 @@
 /** Production wiring: Neon, Upstash and Ably, each created on first use. */
+import { expireOverdue } from '../bookings/production';
 import { getDb } from '../db/client';
 import { createPublisher } from '../realtime/publisher';
 import { redisRateLimitStore } from '../security/rate-limit';
@@ -13,6 +14,7 @@ export const holdApi = createHoldHandlers({
   store: redisHoldStore,
   rateLimit: redisRateLimitStore,
   publisher,
+  expireBookings: expireOverdue,
 });
 
 export const releaseHoldsCron = createReleaseHoldsHandler({
@@ -20,4 +22,5 @@ export const releaseHoldsCron = createReleaseHoldsHandler({
   store: redisHoldStore,
   publisher,
   now: () => new Date(),
+  expireBookings: expireOverdue,
 });

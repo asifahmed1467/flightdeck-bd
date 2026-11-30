@@ -2,7 +2,11 @@
  * The few Redis operations seat holds need, as an interface so tests can use an in-memory store
  * with the same semantics. Production is Upstash only: holds must be shared by every instance.
  */
+import { AppError } from '../errors';
 import { getRedis } from '../redis';
+import { withTimeout } from '../resilience';
+
+const STORE_TIMEOUT_MS = 3000;
 
 export type SetNx = { key: string; value: unknown; ttlSeconds: number };
 
@@ -21,6 +25,29 @@ export type HoldStore = {
   /** True for exactly one caller: the one that removed the member. */
   unschedule: (index: string, member: string) => Promise<boolean>;
 };
+
+/** Any store failure becomes "try again": a hold is never assumed. */
+export function guarded(store: HoldStore): HoldStore {
+  const wrap =
+    <A extends unknown[], R>(operation: (...args: A) => Promise<R>) =>
+    async (...args: A): Promise<R> => {
+      try {
+        return await withTimeout(operation(...args), STORE_TIMEOUT_MS);
+      } catch (cause) {
+        throw new AppError('UPSTREAM_UNAVAILABLE', { cause, retryAfterSeconds: 5 });
+      }
+    };
+  return {
+    setNx: wrap(store.setNx),
+    set: wrap(store.set),
+    getMany: wrap(store.getMany),
+    deleteIfEquals: wrap(store.deleteIfEquals),
+    delete: wrap(store.delete),
+    schedule: wrap(store.schedule),
+    due: wrap(store.due),
+    unschedule: wrap(store.unschedule),
+  };
+}
 
 const DELETE_IF_EQUALS = `if redis.call('get', KEYS[1]) == ARGV[1] then return redis.call('del', KEYS[1]) end return 0`;
 
