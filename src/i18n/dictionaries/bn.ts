@@ -1,3 +1,5 @@
+import { errorCopy } from './error-copy';
+import { featureError, offlinePage } from './bn/pwa';
 import type { Dictionary } from '../dictionary';
 
 import { failures, search } from './bn/search';
@@ -20,7 +22,7 @@ export const bn: Dictionary = {
     language: 'ভাষা',
     languageNames: { en: 'English', bn: 'বাংলা' },
     currentLanguage: 'বর্তমান ভাষা: {language}',
-    retry: 'আবার চেষ্টা করুন',
+    retry: errorCopy.bn.retry,
     goToBook: 'বুকিং-এ যান',
     comingNext: 'শীঘ্রই আসছে',
   },
@@ -210,13 +212,11 @@ export const bn: Dictionary = {
   profile,
   result,
   pass,
+  offlinePage,
+  featureError,
   states: {
     loading: 'লোড হচ্ছে…',
-    error: {
-      title: 'কিছু একটা সমস্যা হয়েছে',
-      body: 'পাতাটি দেখানো যায়নি। আপনার বুকিং নিরাপদ আছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
-      reference: 'রেফারেন্স: {digest}',
-    },
+    error: errorCopy.bn.error,
     notFound: {
       title: 'পাতাটি পাওয়া যায়নি',
       body: 'এই পাতাটি নেই বা সরিয়ে নেওয়া হয়েছে। যেকোনো একটি ট্যাব বেছে নিন বা নতুন বুকিং শুরু করুন।',

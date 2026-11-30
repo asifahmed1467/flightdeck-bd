@@ -1,7 +1,8 @@
 import { cookies, headers } from 'next/headers';
 
 import { isLocale, LOCALE_COOKIE, negotiateLocale, type Locale } from './config';
-import { getDictionary, type Dictionary } from './dictionary';
+import type { Dictionary } from './dictionary';
+import { getDictionary } from './get-dictionary';
 
 /**
  * Server-only (uses next/headers): resolves the request locale.

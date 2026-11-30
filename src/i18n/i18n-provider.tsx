@@ -5,7 +5,7 @@ import { createContext, Fragment, use, useSyncExternalStore, type ReactNode } fr
 import { setLatinDigits } from '@/lib/numerals';
 
 import type { Locale } from './config';
-import { getDictionary, type Dictionary } from './dictionary';
+import type { Dictionary } from './dictionary';
 import { subscribeNumerals, wantsLatinDigits } from './numerals-cookie';
 
 interface I18nValue {
@@ -15,13 +15,16 @@ interface I18nValue {
 
 const I18nContext = createContext<I18nValue | null>(null);
 
-/** Makes the active locale's dictionary available to Client Components. */
-export function I18nProvider({ locale, children }: { locale: Locale; children: ReactNode }) {
+/**
+ * Makes the active locale's dictionary available to Client Components. The server passes it in,
+ * so the browser never downloads the other language.
+ */
+export function I18nProvider({ locale, t, children }: I18nValue & { children: ReactNode }) {
   // False during server rendering and hydration, then the reader's choice.
   const latin = useSyncExternalStore(subscribeNumerals, wantsLatinDigits, () => false);
   if (typeof window !== 'undefined') setLatinDigits(latin);
   return (
-    <I18nContext value={{ locale, t: getDictionary(locale) }}>
+    <I18nContext value={{ locale, t }}>
       {/* A new key redraws every number when the choice changes. */}
       <Fragment key={latin ? 'latn' : 'bn'}>{children}</Fragment>
     </I18nContext>

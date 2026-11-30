@@ -3,6 +3,8 @@
  * the same keys (enforced by the `Dictionary` type and dictionaries.test.ts).
  * Placeholders use `{name}` and are filled by `format()`.
  */
+import { errorCopy } from './error-copy';
+import { featureError, offlinePage } from './en/pwa';
 import { failures, search } from './en/search';
 import { checkout, pass, result } from './en/checkout';
 import { seats } from './en/seats';
@@ -19,7 +21,7 @@ export const en = {
     language: 'Language',
     languageNames: { en: 'English', bn: 'বাংলা' },
     currentLanguage: 'Current language: {language}',
-    retry: 'Try again',
+    retry: errorCopy.en.retry,
     goToBook: 'Go to Book',
     comingNext: 'Coming next',
   },
@@ -210,13 +212,11 @@ export const en = {
   profile,
   result,
   pass,
+  offlinePage,
+  featureError,
   states: {
     loading: 'Loading…',
-    error: {
-      title: 'Something went wrong',
-      body: 'This page could not be shown. Your bookings are safe. Please try again.',
-      reference: 'Reference: {digest}',
-    },
+    error: errorCopy.en.error,
     notFound: {
       title: 'Page not found',
       body: 'This page does not exist or has moved. Try one of the tabs or start a new booking.',

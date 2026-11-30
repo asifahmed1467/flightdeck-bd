@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 
 import { locales, negotiateLocale } from './config';
-import { format, getDictionary } from './dictionary';
+import { format } from './dictionary';
+import { getDictionary } from './get-dictionary';
 import { bn } from './dictionaries/bn';
 import { en } from './dictionaries/en';
 
