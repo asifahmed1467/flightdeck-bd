@@ -1,12 +1,20 @@
 import { ZodError } from 'zod';
 
+import {
+  ERROR_CODES as CONTRACT_ERROR_CODES,
+  type ErrorCode,
+  type ValidationIssue,
+} from '@/contracts/errors';
+import { isIssueKey } from '@/contracts/issues';
+
 export type Locale = 'en' | 'bn';
 
 type ErrorDefinition = { status: number; message: Record<Locale, string> };
 
 /**
  * Every error the API can return. Messages are safe to show to users; they never contain
- * internal details. PLAN.md §5 codes plus FORBIDDEN (CSRF / ownership checks).
+ * internal details. The code list is the contract (src/contracts/errors.ts); `satisfies`
+ * makes a missing or extra code a type error.
  */
 export const ERROR_DEFINITIONS = {
   SEAT_TAKEN: {
@@ -93,10 +101,45 @@ export const ERROR_DEFINITIONS = {
       bn: 'আমাদের দিকে একটি সমস্যা হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।',
     },
   },
-} as const satisfies Record<string, ErrorDefinition>;
+  EMAIL_TAKEN: {
+    status: 409,
+    message: {
+      en: 'An account with this email already exists. Try logging in instead.',
+      bn: 'এই ইমেইল দিয়ে ইতিমধ্যে একটি অ্যাকাউন্ট আছে। এর বদলে লগ ইন করে দেখুন।',
+    },
+  },
+  INVALID_CREDENTIALS: {
+    status: 401,
+    message: {
+      en: 'The email or password is incorrect.',
+      bn: 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।',
+    },
+  },
+  HOLD_LIMIT_REACHED: {
+    status: 409,
+    message: {
+      en: 'You are already holding seats on two bookings. Finish or release one first.',
+      bn: 'আপনি ইতিমধ্যে দুটি বুকিংয়ের আসন ধরে রেখেছেন। আগে একটি সম্পন্ন বা ছেড়ে দিন।',
+    },
+  },
+  IDEMPOTENCY_CONFLICT: {
+    status: 409,
+    message: {
+      en: 'This request was already sent with different details. Please start again.',
+      bn: 'এই অনুরোধটি আগে ভিন্ন তথ্য দিয়ে পাঠানো হয়েছে। অনুগ্রহ করে আবার শুরু করুন।',
+    },
+  },
+  INVALID_STATE: {
+    status: 409,
+    message: {
+      en: 'This booking can no longer be changed this way.',
+      bn: 'এই বুকিংটি এখন আর এভাবে পরিবর্তন করা যাবে না।',
+    },
+  },
+} as const satisfies Record<ErrorCode, ErrorDefinition>;
 
-export type ErrorCode = keyof typeof ERROR_DEFINITIONS;
-export const ERROR_CODES = Object.keys(ERROR_DEFINITIONS) as ErrorCode[];
+export type { ErrorCode };
+export const ERROR_CODES: readonly ErrorCode[] = CONTRACT_ERROR_CODES;
 
 /** Details are returned to the client: keep them free of secrets and personal data. */
 export type ErrorDetails = Record<string, unknown>;
@@ -137,10 +180,11 @@ export function isAppError(value: unknown): value is AppError {
 export function toAppError(error: unknown): AppError {
   if (isAppError(error)) return error;
   if (error instanceof ZodError) {
-    // Paths and issue codes only: echoing input values could leak personal data.
-    const issues = error.issues.map((issue) => ({
+    // Paths, issue codes and stable rule keys only: echoing input values could leak personal data.
+    const issues = error.issues.map((issue): ValidationIssue => ({
       path: issue.path.map(String).join('.'),
       code: issue.code,
+      ...(isIssueKey(issue.message) ? { rule: issue.message } : {}),
     }));
     return new AppError('VALIDATION', { details: { issues }, cause: error });
   }

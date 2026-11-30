@@ -1,12 +1,9 @@
-import { type ErrorCode, type Locale, toAppError } from './errors';
+import { type ErrorEnvelope, REQUEST_ID_HEADER } from '@/contracts/errors';
+
+import { type Locale, toAppError } from './errors';
 import { captureException } from './observability';
 
-export const REQUEST_ID_HEADER = 'x-request-id';
-
-/** Uniform error body returned by every API route. */
-export type ErrorEnvelope = {
-  error: { code: ErrorCode; message: string; requestId: string; details?: Record<string, unknown> };
-};
+export { REQUEST_ID_HEADER, type ErrorEnvelope };
 
 export type ApiMeta = { requestId: string; locale: Locale };
 
