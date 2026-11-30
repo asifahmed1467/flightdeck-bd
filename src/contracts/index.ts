@@ -12,3 +12,5 @@ export * from './booking';
 export * from './payment';
 export * from './boarding-pass';
 export * from './realtime';
+export * from './trips';
+export * from './profile';
