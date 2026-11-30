@@ -1,9 +1,9 @@
 {
   "project": "Nokshi Air",
   "overall": {
-    "percent": 59,
+    "percent": 68,
     "phase": "1 Foundation",
-    "updatedAt": "2026-11-30T09:56:40.430Z"
+    "updatedAt": "2026-11-30T10:03:40.944Z"
   },
   "agents": {
     "platform": {
@@ -11,14 +11,14 @@
       "model": "claude-sonnet-5-5",
       "effort": "medium",
       "state": "done",
-      "step": "write src/server/bookings (create, expire, routes)"
+      "step": "note start trips, change/cancel, profile, fleet/routes APIs"
     },
     "experience": {
       "name": "experience-engineer",
       "model": "claude-sonnet-5-5",
       "effort": "medium",
-      "state": "working",
-      "step": "write Search form, 30-day fare strip, results and failure states; typecheck passes"
+      "state": "done",
+      "step": "note Needs from platform: seat preferences API for profile; Ably key/client later if push wanted"
     }
   },
   "phases": [
@@ -243,11 +243,17 @@
           "id": "3.2",
           "owner": "experience",
           "title": "Cabin fly-through, seat map, window view",
-          "state": "todo",
-          "percent": 0,
-          "files": [],
-          "note": "",
-          "updatedAt": null
+          "state": "done",
+          "percent": 100,
+          "files": [
+            "src/features/seat-experience/seat-experience.tsx",
+            "src/features/seat-experience/cabin3d/cabin-scene.tsx",
+            "src/features/seat-experience/use-hold.ts",
+            "src/features/seat-experience/window/window-view.tsx",
+            "app/(app)/book/seats/[flightId]/page.tsx"
+          ],
+          "note": "Built with polling (no Ably client); untested by instruction",
+          "updatedAt": "2026-11-30T10:03:40.848Z"
         }
       ]
     },
@@ -259,11 +265,11 @@
           "id": "4.1",
           "owner": "platform",
           "title": "Bookings, SSLCommerz, IPN, signed QR",
-          "state": "doing",
-          "percent": 0,
+          "state": "done",
+          "percent": 100,
           "files": [],
-          "note": "",
-          "updatedAt": "2026-11-30T09:53:00.394Z"
+          "note": "Built, typecheck only; tests deferred; needs db:migrate (0002) and sandbox keys",
+          "updatedAt": "2026-11-30T09:58:48.217Z"
         },
         {
           "id": "4.2",
@@ -285,11 +291,11 @@
           "id": "5.1",
           "owner": "platform",
           "title": "Trips, change/cancel, profile APIs",
-          "state": "todo",
+          "state": "doing",
           "percent": 0,
           "files": [],
           "note": "",
-          "updatedAt": null
+          "updatedAt": "2026-11-30T10:01:00.836Z"
         },
         {
           "id": "5.2",
@@ -367,6 +373,18 @@
       "t": "2026-11-30T09:15:47.387Z",
       "from": "platform",
       "text": "experience: send hidden honeypot field 'website' with signup (src/mocks/README.md, Real auth API)",
+      "state": "open"
+    },
+    {
+      "t": "2026-11-30T09:58:48.217Z",
+      "from": "platform",
+      "text": "experience: payment flow - new Idempotency-Key per pay attempt, full-page redirect to redirectUrl, /book/result polls /api/payments/status until final (REVIEW = paid but under review/refund; FAILED/CANCELLED allow retry while payBy is future); cancel button only for HELD/PENDING_PAYMENT",
+      "state": "open"
+    },
+    {
+      "t": "2026-11-30T10:03:40.944Z",
+      "from": "experience",
+      "text": "experience needs: (1) a saved seat-preferences API (contract + route) for Profile and Best seat for me, currently localStorage; (2) confirm GET /api/holds works for restore and DELETE is idempotent in the real API; (3) an Ably key before a realtime client is worth adding (polling every 5 s for now: check the seat map has no rate limit below 12/min per user)",
       "state": "open"
     }
   ],
@@ -1168,6 +1186,42 @@
       "agent": "experience",
       "kind": "write",
       "text": "Search form, 30-day fare strip, results and failure states; typecheck passes"
+    },
+    {
+      "t": "2026-11-30T09:56:41.010Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "Starting seat experience (3.2)"
+    },
+    {
+      "t": "2026-11-30T09:57:17.484Z",
+      "agent": "platform",
+      "kind": "write",
+      "text": "src/server/payments (SSLCommerz, IPN, reconcile)"
+    },
+    {
+      "t": "2026-11-30T09:58:48.217Z",
+      "agent": "platform",
+      "kind": "note",
+      "text": "4.1 backend built and typechecked; untested (deferred). Migration 0002 must be applied before booking routes work"
+    },
+    {
+      "t": "2026-11-30T10:01:00.836Z",
+      "agent": "platform",
+      "kind": "note",
+      "text": "start trips, change/cancel, profile, fleet/routes APIs"
+    },
+    {
+      "t": "2026-11-30T10:03:40.848Z",
+      "agent": "experience",
+      "kind": "write",
+      "text": "Seat experience: 3D cutaway cabin, Seat Score, best seat, holds, polling, seat-taken, window view; typecheck passes"
+    },
+    {
+      "t": "2026-11-30T10:03:40.944Z",
+      "agent": "experience",
+      "kind": "note",
+      "text": "Needs from platform: seat preferences API for profile; Ably key/client later if push wanted"
     }
   ]
 }

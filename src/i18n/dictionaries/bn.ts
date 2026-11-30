@@ -1,6 +1,7 @@
 import type { Dictionary } from '../dictionary';
 
 import { failures, search } from './bn/search';
+import { checkout, seats } from './bn/seats';
 
 /**
  * Bangla dictionary. Same keys and placeholders as `en`.
@@ -209,6 +210,8 @@ export const bn: Dictionary = {
   },
   failures,
   search,
+  seats,
+  checkout,
   states: {
     loading: 'লোড হচ্ছে…',
     error: {

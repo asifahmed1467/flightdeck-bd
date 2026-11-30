@@ -149,3 +149,52 @@
 @utility animate-stitch-run {
   animation: stitch-run 0.6s linear infinite;
 }
+
+/* Seat experience motion. All used behind motion-safe. */
+@keyframes seat-shake {
+  10%,
+  50% {
+    translate: -8px 0;
+  }
+  30%,
+  70% {
+    translate: 8px 0;
+  }
+  90% {
+    translate: -2px 0;
+  }
+}
+@keyframes seat-stamp {
+  from {
+    scale: 3;
+    opacity: 0;
+    rotate: -30deg;
+  }
+}
+@keyframes cloud-drift {
+  from {
+    translate: 100% 0;
+  }
+  to {
+    translate: -100% 0;
+  }
+}
+@keyframes prop-spin {
+  to {
+    rotate: 360deg;
+  }
+}
+
+@utility animate-seat-shake {
+  animation: seat-shake 0.6s var(--ease-gentle) 1;
+}
+@utility animate-seat-stamp {
+  animation: seat-stamp 0.45s var(--ease-gentle) 0.2s 1 both;
+}
+@utility animate-cloud-drift {
+  animation: cloud-drift 20s linear infinite;
+}
+@utility animate-prop-spin {
+  transform-origin: 0 0;
+  animation: prop-spin 0.35s linear infinite;
+}

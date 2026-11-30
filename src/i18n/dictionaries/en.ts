@@ -4,6 +4,7 @@
  * Placeholders use `{name}` and are filled by `format()`.
  */
 import { failures, search } from './en/search';
+import { checkout, seats } from './en/seats';
 
 export const en = {
   meta: {
@@ -209,6 +210,8 @@ export const en = {
   },
   failures,
   search,
+  seats,
+  checkout,
   states: {
     loading: 'Loading…',
     error: {
