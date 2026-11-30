@@ -1,4 +1,6 @@
 // Time helpers. Store UTC; display Asia/Dhaka. Shared by client and server: no server imports.
+import { preferredDigits } from './numerals';
+
 export const DHAKA_TIME_ZONE = 'Asia/Dhaka';
 
 export type TimeLocale = 'en' | 'bn';
@@ -38,12 +40,12 @@ const DATE: Intl.DateTimeFormatOptions = {
 
 /** `14:05` (24-hour, Dhaka time). */
 export function formatDhakaTime(input: DateInput, locale: TimeLocale = 'en'): string {
-  return formatter(locale, TIME).format(toDate(input));
+  return preferredDigits(formatter(locale, TIME).format(toDate(input)));
 }
 
 /** `Mon, 30 Nov 2026` on the Dhaka calendar day. */
 export function formatDhakaDate(input: DateInput, locale: TimeLocale = 'en'): string {
-  return formatter(locale, DATE).format(toDate(input));
+  return preferredDigits(formatter(locale, DATE).format(toDate(input)));
 }
 
 /** `Mon, 30 Nov 2026, 14:05`. */
