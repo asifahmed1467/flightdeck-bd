@@ -16,17 +16,17 @@ import type { LiveryId } from './liveries/types';
 export type Hex = `#${string}`;
 
 export interface BrandColors {
-  /** Deep delta green: primary actions, active navigation. */
+  /** Deep sky blue: primary actions, active navigation. */
   primary: Hex;
   /** Darker primary for hover/pressed states and dense text on light surfaces. */
   primaryStrong: Hex;
   /** Text and icons placed on `primary`. */
   onPrimary: Hex;
-  /** Sun red accent: highlights, focus rings, important badges. */
+  /** Sunset magenta accent: highlights, focus rings, important badges. */
   accent: Hex;
   /** Text and icons placed on `accent`. */
   onAccent: Hex;
-  /** Warm white page background. */
+  /** Cool white page background. */
   surface: Hex;
   /** Cards and bars that sit on the page background. */
   surfaceRaised: Hex;
@@ -73,23 +73,23 @@ export const brand = {
   name: { en: 'ASIF AIR', bn: 'আসিফ এয়ার' },
   code: 'ASF',
   colors: {
-    primary: '#0b5a43',
-    primaryStrong: '#073d2e',
-    onPrimary: '#fbf6ec',
-    accent: '#c42b32',
-    onAccent: '#fffdf8',
-    surface: '#fbf6ec',
-    surfaceRaised: '#fffdf8',
-    surfaceSunken: '#f1e9da',
-    ink: '#1a2420',
-    inkMuted: '#4a5751',
-    line: '#ddd1bc',
-    thread: '#d99a1e',
-    success: '#1d6b45',
-    warning: '#7d5200',
-    danger: '#b3261e',
+    primary: '#1d3fa8',
+    primaryStrong: '#142a72',
+    onPrimary: '#ffffff',
+    accent: '#c2255c',
+    onAccent: '#ffffff',
+    surface: '#f4f6ff',
+    surfaceRaised: '#ffffff',
+    surfaceSunken: '#e7ecfd',
+    ink: '#101936',
+    inkMuted: '#465274',
+    line: '#d5dcf5',
+    thread: '#f08c00',
+    success: '#146c43',
+    warning: '#7a4d00',
+    danger: '#b42318',
   },
-  defaultLivery: 'nokshi-lotus',
+  defaultLivery: 'nokshi-river',
   pattern: { stitch: 7, gap: 5, weight: 2 },
   radius: { control: 12, card: 20 },
 } as const satisfies Brand;

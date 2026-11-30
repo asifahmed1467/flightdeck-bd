@@ -250,3 +250,47 @@
   transform-origin: center;
   animation: prop-blur 0.12s linear infinite;
 }
+
+/*
+ * Visual polish applied to shared classes, so every option, button and card
+ * gets it. All colours come from the brand tokens.
+ */
+body {
+  background-image:
+    radial-gradient(60rem 32rem at 0% 0%, color-mix(in srgb, var(--brand-primary) 14%, transparent), transparent 70%),
+    radial-gradient(50rem 30rem at 100% 8%, color-mix(in srgb, var(--brand-accent) 11%, transparent), transparent 70%),
+    radial-gradient(60rem 36rem at 50% 100%, color-mix(in srgb, var(--brand-thread) 12%, transparent), transparent 70%);
+  background-attachment: fixed;
+}
+header.border-b {
+  border-top: 4px solid transparent;
+  border-image: linear-gradient(90deg, var(--brand-primary), var(--brand-accent), var(--brand-thread)) 1;
+}
+.bg-primary {
+  background-image: linear-gradient(135deg, var(--brand-primary), color-mix(in srgb, var(--brand-primary) 45%, var(--brand-accent)));
+  box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--brand-primary) 60%, transparent);
+}
+.rounded-card.border {
+  box-shadow: 0 10px 30px -18px color-mix(in srgb, var(--brand-primary) 45%, transparent);
+}
+:is(a, button, label).rounded-control,
+li.rounded-card,
+.rounded-card .rounded-control.border {
+  transition:
+    translate 0.2s var(--ease-gentle),
+    box-shadow 0.2s var(--ease-gentle),
+    border-color 0.2s var(--ease-gentle);
+}
+@media (hover: hover) {
+  :is(a, button:enabled, label).rounded-control:hover,
+  li.rounded-card:hover {
+    translate: 0 -2px;
+    box-shadow: 0 12px 24px -12px color-mix(in srgb, var(--brand-primary) 55%, transparent);
+  }
+}
+h1.text-display {
+  background-image: linear-gradient(100deg, var(--brand-primary-strong), var(--brand-primary) 45%, var(--brand-accent));
+  background-clip: text;
+  color: transparent;
+  width: fit-content;
+}
