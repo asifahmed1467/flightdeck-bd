@@ -2,7 +2,8 @@
  * Booking state machine: HELD -> PENDING_PAYMENT -> CONFIRMED | EXPIRED | CANCELLED.
  * One exception: money that arrives after expiry may revive an EXPIRED booking (EXPIRED ->
  * PENDING_PAYMENT -> CONFIRMED), and only after its seats were claimed again.
- * CONFIRMED and CANCELLED are terminal until change and refund rules exist (Phase 5).
+ * A CONFIRMED booking can be cancelled under its fare rules (refunds go to manual review); a
+ * flight change keeps it CONFIRMED. CANCELLED is terminal.
  */
 import type { BookingStatus } from '../../contracts/booking';
 import { AppError } from '../errors';
@@ -10,7 +11,7 @@ import { AppError } from '../errors';
 const TRANSITIONS: Record<BookingStatus, readonly BookingStatus[]> = {
   HELD: ['PENDING_PAYMENT', 'EXPIRED', 'CANCELLED'],
   PENDING_PAYMENT: ['CONFIRMED', 'EXPIRED', 'CANCELLED'],
-  CONFIRMED: [],
+  CONFIRMED: ['CANCELLED'],
   EXPIRED: [],
   CANCELLED: [],
 };

@@ -7,7 +7,9 @@ import type { Booking } from '@/contracts/booking';
 import type { ErrorCode } from '@/contracts/errors';
 import type { Hold } from '@/contracts/hold';
 import type { PaymentStatus } from '@/contracts/payment';
+import type { Preferences, SavedPassenger } from '@/contracts/profile';
 import type { SeatEvent } from '@/contracts/realtime';
+import type { Refund } from '@/contracts/trips';
 
 /** The seeded account. */
 export const DEMO_USER = { email: 'demo@example.com', password: 'nokshi-demo-1' } as const;
@@ -40,6 +42,13 @@ type State = {
   /** Seats taken by "someone else" through the controls, per flight id. */
   taken: Partial<Record<string, string[]>>;
   scenario: MockScenario;
+  /** Refunds owed, by PNR. */
+  refunds: Partial<Record<string, Refund[]>>;
+  /** Changes waiting for review, by PNR. */
+  pendingChanges: Partial<Record<string, { flightId: string; duePoisha: number; createdAt: string }>>;
+  /** By user id. */
+  preferences: Partial<Record<string, Preferences>>;
+  savedPassengers: Array<SavedPassenger & { userId: string }>;
 };
 
 const STORAGE_KEY = 'nokshi.mocks.v1';
@@ -67,6 +76,10 @@ const fresh = (): State => ({
   loginFailures: {},
   taken: {},
   scenario: {},
+  refunds: {},
+  pendingChanges: {},
+  preferences: {},
+  savedPassengers: [],
 });
 
 let storage: Storage | null = null;

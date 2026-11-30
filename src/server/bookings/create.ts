@@ -8,27 +8,19 @@ import { createHash, randomInt } from 'node:crypto';
 
 import { and, eq } from 'drizzle-orm';
 
-import { bookingPrice, infantFarePoisha } from '../../config/booking-price';
 import { isBookable } from '../../config/search-results';
 import { audit } from '../audit';
 import { onDb, uniqueViolation } from '../db/guard';
 import { bookings, passengers, seatAssignments } from '../db/schema';
 import { AppError } from '../errors';
-import {
-  EXPIRY_INDEX,
-  findRecord,
-  forgetRecord,
-  heldSeats,
-  type HoldRecord,
-  isActive,
-  seatNosOf,
-} from '../holds/locks';
-import type { HoldStore } from '../holds/store';
+import { seatNosOf } from '../holds/locks';
 import { loadFlight, loadSoldSeats } from '../search/repository';
 import { encryptText, keyedHash } from '../security/crypto';
-import { seatsOf, suggestSeats, summaryOf } from '../seats/view';
+import { seatsOf, suggestSeats } from '../seats/view';
+import { findActiveHold, retireHold } from './active-hold';
 import { type BookingSeatDeps, expireOverdueBookings } from './expire';
 import { type BookingInput, checkPassengers } from './passenger-rules';
+import { priceTravellers } from './price';
 import type { BookingRow } from './view';
 
 /** Matches PnrSchema: no look-alike characters. */
@@ -90,18 +82,9 @@ export async function createBooking(
     return rows.length > 0;
   }
 
-  /** The hold, while it is the user's, unexpired and still owns every seat lock. */
-  async function activeHold(): Promise<HoldRecord | null> {
-    const record = await findRecord(store, input.holdId);
-    if (!record || record.userId !== userId || !isActive(record, deps.now())) return null;
-    const seatNos = seatNosOf(record);
-    const held = (await heldSeats(store, [{ flightId: record.flightId, seatNos }])).get(record.flightId);
-    return seatNos.every((seatNo) => held?.get(seatNo) === record.holdId) ? record : null;
-  }
-
   const earlier = await replay();
   if (earlier) return earlier;
-  const hold = await activeHold();
+  const hold = await findActiveHold(store, input.holdId, userId, deps.now());
   if (!hold) {
     // A concurrent request with the same key may just have consumed the hold.
     const raced = await replay();
@@ -120,8 +103,7 @@ export async function createBooking(
   checkPassengers(input, seatNos, data.record.depAt, now);
 
   const seats = new Map(seatsOf(data, now).map((s) => [s.seatNo, s]));
-  const fares = new Map(summaryOf(data, now).fares.map((f) => [f.classCode, f.adult]));
-  const travellers = input.passengers.map((p, position) => {
+  const drafts = input.passengers.map((p, position) => {
     const id = crypto.randomUUID();
     const classCode = p.seatNo ? seats.get(p.seatNo)?.classCode : undefined;
     return {
@@ -137,14 +119,8 @@ export async function createBooking(
       classCode: classCode ?? ('LITE' as const),
     };
   });
-  const seated = travellers.flatMap((t) => {
-    if (!t.seatNo) return [];
-    const price = fares.get(t.classCode);
-    if (!price) throw new AppError('INTERNAL', { cause: new Error(`No ${t.classCode} fare`) });
-    return [price];
-  });
-  const lowestBase = Math.min(...data.record.classes.map((c) => c.basePoisha));
-  const price = bookingPrice(seated, travellers.length - seated.length, infantFarePoisha(lowestBase));
+  const { price, fares } = priceTravellers(data, now, drafts);
+  const travellers = drafts.map((t, i) => ({ ...t, farePoisha: fares[i] ?? null }));
 
   const insert = (pnr: string) =>
     db().transaction(async (tx) => {
@@ -215,14 +191,4 @@ export async function createBooking(
   const result = await write();
   await retireHold(store, hold.holdId);
   return result;
-}
-
-/** Best effort: a leftover record is cleared by the hold sweep, which skips sold seats. */
-async function retireHold(store: HoldStore, holdId: string): Promise<void> {
-  try {
-    await store.unschedule(EXPIRY_INDEX, holdId);
-    await forgetRecord(store, holdId);
-  } catch (error) {
-    console.warn('[bookings] hold not retired', error);
-  }
 }

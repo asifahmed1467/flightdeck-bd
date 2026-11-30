@@ -14,7 +14,10 @@ export const loadPassengers = (db: Database, bookingId: string) =>
   db.select().from(passengers).where(eq(passengers.bookingId, bookingId)).orderBy(asc(passengers.position));
 
 /** "NID ••••4321". Without the key (or with an unreadable value) no digits are shown. */
-function maskDocument(passenger: PassengerRow, documentKey: () => string): string | null {
+export function maskDocument(
+  passenger: Pick<PassengerRow, 'id' | 'docType' | 'docNoEncrypted'>,
+  documentKey: () => string,
+): string | null {
   const { id, docType, docNoEncrypted } = passenger;
   if (!docType || !docNoEncrypted) return null;
   try {

@@ -3,7 +3,7 @@
  * cannot reach Redis.
  */
 import { isAppError } from '../errors';
-import { type Breaker, withTimeout } from '../resilience';
+import { type Breaker, createBreaker, withTimeout } from '../resilience';
 import { enforceRateLimit, type RateLimitStore, type RateRule } from './rate-limit';
 
 export type SoftLimit = (rule: RateRule, subject: string) => Promise<void>;
@@ -23,3 +23,6 @@ export function createSoftLimit(store: RateLimitStore, breaker: Breaker, timeout
     if (limited) throw limited;
   };
 }
+
+/** A soft limit with its own breaker, for handlers that do not share one. */
+export const softLimiter = (store: RateLimitStore): SoftLimit => createSoftLimit(store, createBreaker());
