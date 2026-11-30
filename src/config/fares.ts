@@ -4,6 +4,7 @@
  */
 import type { CabinClass } from '../contracts/common';
 import type { FareClass, PriceBreakdown, PriceLine } from '../contracts/flight';
+import { priceAdult } from './pricing';
 
 const lite: FareClass = {
   code: 'LITE',
@@ -62,18 +63,33 @@ export const SAMPLE_FEES: PriceLine[] = [
 ];
 
 /** `multiplierPct` is the demand multiplier as an integer percentage (100 = base fare). */
-export function adultPrice(classCode: CabinClass, multiplierPct: number): PriceBreakdown {
-  const basePoisha = Math.round((BASE_POISHA[classCode] * multiplierPct) / 10_000) * 100;
-  const totalPoisha = SAMPLE_FEES.reduce((sum, t) => sum + t.amountPoisha, basePoisha);
-  return { basePoisha, taxes: SAMPLE_FEES, totalPoisha };
-}
+export const adultPrice = (classCode: CabinClass, multiplierPct: number): PriceBreakdown =>
+  priceAdult(BASE_POISHA[classCode], multiplierPct, SAMPLE_FEES);
 
-/** Public holidays and rush days (Eid dates are approximate: they follow the moon). */
-export const HOLIDAYS: Readonly<Partial<Record<string, { en: string; bn: string }>>> = {
-  '2026-12-16': { en: 'Victory Day', bn: 'বিজয় দিবস' },
-  '2026-12-25': { en: 'Christmas Day', bn: 'বড়দিন' },
-  '2027-02-21': { en: 'International Mother Language Day', bn: 'আন্তর্জাতিক মাতৃভাষা দিবস' },
-  '2027-03-10': { en: 'Eid-ul-Fitr rush', bn: 'ঈদুল ফিতরের ভিড়' },
-  '2027-03-26': { en: 'Independence Day', bn: 'স্বাধীনতা দিবস' },
-  '2027-04-14': { en: 'Pohela Boishakh', bn: 'পহেলা বৈশাখ' },
+export type Holiday = { name: { en: string; bn: string }; surchargePct: number };
+
+const day = (en: string, bn: string, surchargePct: number): Holiday => ({ name: { en, bn }, surchargePct });
+const fitr = day('Eid-ul-Fitr rush', 'ঈদুল ফিতরের ভিড়', 60);
+const adha = day('Eid-ul-Adha rush', 'ঈদুল আজহার ভিড়', 60);
+
+/**
+ * Sample holiday / Eid calendar by Dhaka day: seeded into the `holidays` table (then
+ * admin-editable) and used by the mocks. Eid dates are approximate: they follow the moon.
+ */
+export const HOLIDAYS: Readonly<Partial<Record<string, Holiday>>> = {
+  '2026-12-16': day('Victory Day', 'বিজয় দিবস', 30),
+  '2026-12-25': day('Christmas Day', 'বড়দিন', 20),
+  '2027-02-21': day('International Mother Language Day', 'আন্তর্জাতিক মাতৃভাষা দিবস', 15),
+  '2027-03-08': fitr,
+  '2027-03-09': fitr,
+  '2027-03-10': fitr,
+  '2027-03-11': fitr,
+  '2027-03-12': fitr,
+  '2027-03-26': day('Independence Day', 'স্বাধীনতা দিবস', 20),
+  '2027-04-14': day('Pohela Boishakh', 'পহেলা বৈশাখ', 25),
+  '2027-05-15': adha,
+  '2027-05-16': adha,
+  '2027-05-17': adha,
+  '2027-05-18': adha,
+  '2027-05-19': adha,
 };

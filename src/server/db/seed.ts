@@ -6,7 +6,7 @@
 import { getTableColumns, sql, type SQL } from 'drizzle-orm';
 import type { PgTable } from 'drizzle-orm/pg-core';
 
-import { BASE_POISHA, FARE_CLASSES, SAMPLE_FEES } from '../../config/fares';
+import { BASE_POISHA, FARE_CLASSES, HOLIDAYS, SAMPLE_FEES } from '../../config/fares';
 import {
   AIRCRAFT_TYPES,
   aircraftOfType,
@@ -26,7 +26,17 @@ import {
 } from '../../config/schedule';
 import { CABIN_CLASSES } from '../../contracts/common';
 import { dhakaDateKey, dhakaDayStartUtc } from '../../lib/time';
-import { aircraft, aircraftTypes, airports, fareClasses, fees, flightFares, flights, routes } from './schema';
+import {
+  aircraft,
+  aircraftTypes,
+  airports,
+  fareClasses,
+  fees,
+  flightFares,
+  flights,
+  holidays,
+  routes,
+} from './schema';
 import type { Database } from './types';
 
 const BATCH = 500;
@@ -139,6 +149,11 @@ export async function seedDatabase(db: Database, { now = new Date(), days = SCHE
       amountPoisha,
     }));
     await tx.insert(fees).values(feeRows).onConflictDoNothing();
+
+    const holidayRows = Object.entries(HOLIDAYS).flatMap(([day, h]) =>
+      h ? [{ day, nameEn: h.name.en, nameBn: h.name.bn, surchargePct: h.surchargePct }] : [],
+    );
+    await tx.insert(holidays).values(holidayRows).onConflictDoNothing();
 
     for (const batch of chunks(flightRows)) await tx.insert(flights).values(batch).onConflictDoNothing();
     for (const batch of chunks(fareRows)) await tx.insert(flightFares).values(batch).onConflictDoNothing();

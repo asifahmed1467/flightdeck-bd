@@ -8,6 +8,13 @@
       "when": 1796029859608,
       "tag": "0000_left_roxanne_simpson",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796030377369,
+      "tag": "0001_empty_scarlet_spider",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,15 @@
 import { sql } from 'drizzle-orm';
-import { boolean, check, doublePrecision, integer, jsonb, pgTable, text, unique } from 'drizzle-orm/pg-core';
+import {
+  boolean,
+  check,
+  date,
+  doublePrecision,
+  integer,
+  jsonb,
+  pgTable,
+  text,
+  unique,
+} from 'drizzle-orm/pg-core';
 
 import type { AircraftLayout, AircraftType, FareClass, Landmark } from '../../../contracts/flight';
 import { poisha } from './columns';
@@ -83,4 +93,19 @@ export const fees = pgTable(
     active: boolean('active').notNull().default(true),
   },
   (t) => [check('fees_amount_nonnegative', sql`${t.amountPoisha} >= 0`)],
+);
+
+/** Holiday and Eid rush calendar used by dynamic pricing, edited by an admin. */
+export const holidays = pgTable(
+  'holidays',
+  {
+    /** Asia/Dhaka calendar day, "YYYY-MM-DD". */
+    day: date('day', { mode: 'string' }).primaryKey(),
+    nameEn: text('name_en').notNull(),
+    nameBn: text('name_bn').notNull(),
+    /** Percentage points added to the demand multiplier. */
+    surchargePct: integer('surcharge_pct').notNull(),
+    active: boolean('active').notNull().default(true),
+  },
+  (t) => [check('holidays_surcharge_range', sql`${t.surchargePct} >= 0 and ${t.surchargePct} <= 120`)],
 );
