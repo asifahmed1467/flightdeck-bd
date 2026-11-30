@@ -1,4 +1,5 @@
 /** Production wiring: Neon and Upstash, both created on first use. */
+import { expireOverdue } from '../bookings/production';
 import { redisCacheStore } from '../cache';
 import { getDb } from '../db/client';
 import { redisHoldStore } from '../holds/store';
@@ -10,4 +11,5 @@ export const flightApi = createFlightHandlers({
   cache: redisCacheStore,
   rateLimit: redisRateLimitStore,
   holds: redisHoldStore,
+  expireBookings: expireOverdue,
 });

@@ -10,6 +10,7 @@ import type { Database } from '../db/types';
 import { AppError } from '../errors';
 import { heldSeats, userHoldIds } from '../holds/locks';
 import type { HoldStore } from '../holds/store';
+import type { ExpireBookings } from '../holds/sweep';
 import { createBreaker, type RetryOptions, withTimeout } from '../resilience';
 import { CACHE_TIMEOUT_MS, createLoader } from '../search/loader';
 import { type FlightData, loadFlight } from '../search/repository';
@@ -26,6 +27,7 @@ export const FLIGHT_RATE_RULES = {
 
 /** Sold seats show up quickly; the hold itself always re-checks the database. */
 const FLIGHT_FRESH_SECONDS = 5;
+const EXPIRE_PER_READ = 5;
 
 export type FlightContext = { params: Promise<{ id: string }> };
 
@@ -34,6 +36,7 @@ export type FlightDeps = {
   cache: CacheStore;
   rateLimit: RateLimitStore;
   holds: HoldStore;
+  expireBookings?: ExpireBookings;
   now?: () => Date;
   retry?: RetryOptions;
 };
@@ -49,9 +52,14 @@ export function createFlightHandlers(deps: FlightDeps) {
   async function flightFor(context: FlightContext): Promise<FlightData> {
     const id = IdSchema.safeParse((await context.params).id);
     if (!id.success) throw new AppError('NOT_FOUND');
-    const data = await load({ key: `flight:${id.data}`, freshSeconds: FLIGHT_FRESH_SECONDS }, (db) =>
-      loadFlight(db, id.data),
-    );
+    const key = `flight:${id.data}`;
+    const data = await load({ key, freshSeconds: FLIGHT_FRESH_SECONDS }, async (db) => {
+      // Best effort: the map is still served if this fails.
+      await deps.expireBookings?.({ flightId: id.data }, EXPIRE_PER_READ)?.catch((error: unknown) => {
+        console.warn('[seats] booking expiry failed', error);
+      });
+      return loadFlight(db, id.data);
+    });
     if (!data) throw new AppError('NOT_FOUND');
     return data;
   }
