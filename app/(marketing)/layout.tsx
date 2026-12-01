@@ -5,7 +5,7 @@ import { BrandMark } from '@/components/shell/brand-mark';
 import { LanguageSwitcher } from '@/components/shell/language-switcher';
 import { getI18n } from '@/i18n/get-locale';
 
-/** Public pages: no app tabs, and nothing 3D to download. */
+/** Public pages: no app tabs. Anything 3D loads after the page. */
 export default async function MarketingLayout({ children }: Readonly<{ children: ReactNode }>) {
   const { locale, t } = await getI18n();
   const link = 'inline-flex min-h-11 items-center rounded-control px-2 font-semibold text-primary underline';

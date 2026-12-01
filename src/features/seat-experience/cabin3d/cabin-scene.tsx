@@ -9,7 +9,9 @@ import type { AircraftType } from '@/contracts/flight';
 import type { Seat } from '@/contracts/seat-map';
 import { AdaptiveDpr } from '@/features/three/adaptive-dpr';
 import { damp } from '@/features/three/parallax';
+import { Cloudscape, SKY_RADIUS } from '@/features/three/cloudscape';
 import type { TierSettings } from '@/features/three/quality';
+import type { SkyPalette } from '@/features/three/sky';
 
 import { Airframe } from './airframe';
 import {
@@ -21,6 +23,7 @@ import {
   unit,
   type CabinGeometry,
 } from './cabin-geometry';
+import { ClassGlow } from './class-glow';
 import { Seats3D, type Clock } from './seats-3d';
 
 export interface CabinSceneProps {
@@ -35,8 +38,15 @@ export interface CabinSceneProps {
   intro: boolean;
   /** Where along the cabin to look: 0 = front, 1 = rear. */
   focus: RefObject<number>;
-  /** Camera: zoom 0 = the whole aircraft, 1 = close over the seats; yaw orbits around it. */
-  view: RefObject<{ zoom: number; yaw: number }>;
+  /**
+   * Camera: zoom 0 = the whole aircraft, 1 = close over the seats; yaw orbits around it.
+   * `seat` flies down to that seat instead.
+   */
+  view: RefObject<{ zoom: number; yaw: number; seat: string | null }>;
+  /** The sky outside, at the departure time. */
+  palette: SkyPalette;
+  /** Rows of the cabin to light up. */
+  highlight: readonly number[] | null;
   /** Changes whenever `focus` or `view` does, so a still scene redraws. */
   focusKey: number;
   onPick: (seat: Seat) => void;
@@ -57,7 +67,7 @@ export default function CabinScene(props: CabinSceneProps) {
       aria-hidden="true"
       frameloop={still ? 'demand' : 'always'}
       dpr={maxDpr}
-      camera={{ position: [0, 8, 6], fov: FOV, near: 0.3, far: 400 }}
+      camera={{ position: [0, 8, 6], fov: FOV, near: 0.3, far: SKY_RADIUS * 2 }}
       gl={{ antialias: settings.antialias, powerPreference: 'high-performance' }}
       onCreated={({ gl }) => {
         gl.localClippingEnabled = true;
@@ -86,9 +96,17 @@ function World(props: CabinSceneProps) {
     <>
       {/* First, so the others read this frame's time. */}
       <Director {...props} geometry={geometry} clock={clock} />
-      <hemisphereLight args={['#ffffff', '#7d8bb0', 1.7]} />
-      <directionalLight position={[6, 12, 4]} intensity={1.6} />
-      <directionalLight position={[-8, 5, -10]} intensity={0.6} color="#ffd9b0" />
+      <hemisphereLight args={['#ffffff', props.palette.cloudShade, 1.2]} />
+      <directionalLight position={[6, 12, 4]} intensity={1.5} />
+      <directionalLight position={[-8, 5, -10]} intensity={0.9} color={props.palette.sun} />
+      <Cloudscape
+        palette={props.palette}
+        clusters={props.settings.clouds}
+        puffs={props.settings.puffs}
+        still={still}
+        level={-14}
+      />
+      {props.highlight ? <ClassGlow geometry={geometry} rows={props.highlight} /> : null}
       <Airframe
         type={aircraftType}
         geometry={geometry}
@@ -127,6 +145,11 @@ function Director({
   const z = useRef<number | null>(null);
   const zoom = useRef<number | null>(null);
   const yaw = useRef<number | null>(null);
+  /** 0 = the orbiting camera, 1 = arrived at the seat. */
+  const arrival = useRef<number | null>(null);
+  const seatAt = useRef<{ x: number; z: number } | null>(null);
+  const seatEye = useMemo(() => new Vector3(), []);
+  const seatLook = useMemo(() => new Vector3(), []);
   const extent = useMemo(() => airframeExtent(geometry), [geometry]);
   const look = useMemo(() => new Vector3(), []);
   const eye = useMemo(() => new Vector3(), []);
@@ -178,6 +201,23 @@ function Director({
     target.set(0, lerp(-0.6, 0, k), lerp(extent.centre, along, k));
     look.copy(LOOK).applyAxisAngle(UP, turn);
     eye.copy(look).multiplyScalar(distance).add(target);
+    const chosen = view.current.seat ? geometry.seats.get(view.current.seat) : undefined;
+    if (chosen) {
+      const from = seatAt.current ?? chosen;
+      // Glide between seats rather than jumping.
+      seatAt.current = {
+        x: still ? chosen.x : damp(from.x, chosen.x, 5, dt),
+        z: still ? chosen.z : damp(from.z, chosen.z, 5, dt),
+      };
+    }
+    const a = easeInOut(settle(arrival, chosen ? 1 : 0, 2.6));
+    if (a > 0.001 && seatAt.current) {
+      // Behind and above the shoulder, looking forward past the seat.
+      seatLook.set(seatAt.current.x, 0.55, seatAt.current.z - 0.35);
+      seatEye.set(seatAt.current.x * 0.5, 3.1, seatAt.current.z + 1.9);
+      eye.lerp(seatEye, a);
+      target.lerp(seatLook, a);
+    }
     const t = still ? 1 : unit(clock.current / INTRO.flight);
     if (t < 1) {
       // The one hero move: from outside, off the nose, down into the cabin.

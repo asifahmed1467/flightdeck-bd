@@ -13,6 +13,9 @@ export const landing = {
     pay: { title: 'Pay in taka', body: 'bKash, Nagad, Rocket or card.' },
   },
   sample: { route: 'Sample pass', score: 'Seat Score {score}' },
+  finder: { label: 'Find a flight', from: 'From', to: 'To', date: 'Date', submit: 'Search flights' },
+  networkTitle: 'One hub, the whole country',
+  networkBody: 'Fly from Dhaka to the sea, the tea hills and the northern plains, and back again.',
   stepsIntro: 'From search to boarding pass in four simple steps.',
   closing: {
     title: 'Your next window seat is waiting',

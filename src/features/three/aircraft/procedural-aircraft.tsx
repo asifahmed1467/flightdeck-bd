@@ -92,7 +92,10 @@ export function ProceduralAircraft({
         <Material color={livery.body} roughness={0.3} metalness={0.25} />
       </mesh>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -0.02, -L / 2]} scale={[1.005, 2.1, 0.965]}>
-        <sphereGeometry args={[R, segments, 6, 0, Math.PI * 2, Math.PI * 0.16, Math.PI * 0.16]} />
+        {/* Only across the top: a windscreen, not a ring around the nose. */}
+        <sphereGeometry
+          args={[R, segments, 6, Math.PI / 2 - 1, 2, Math.PI * 0.2, Math.PI * 0.14]}
+        />
         <Material color={livery.window} roughness={0.2} metalness={0.3} side={DoubleSide} />
       </mesh>
 

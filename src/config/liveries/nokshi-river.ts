@@ -6,7 +6,7 @@ const c = {
   secondary: '#ff8a00',
   body: '#ffffff',
   stitch: '#ffd23f',
-  engine: '#d6246e',
+  engine: '#d9dde3',
   window: '#14232b',
 } as const;
 

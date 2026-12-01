@@ -5,7 +5,9 @@ import type { Locale } from '@/i18n/config';
 import { brandName, format, type Dictionary } from '@/i18n/dictionary';
 import { localDigits } from '@/i18n/digits';
 
+import { HeroBackdrop } from './hero-backdrop';
 import { HeroNetwork } from './hero-network';
+import { HeroSearch } from './hero-search';
 
 /** A popular route, so "Preview your seat" lands on flights straight away. */
 const PREVIEW_HREF = '/book?from=DAC&to=CXB';
@@ -51,48 +53,69 @@ export function Landing({ t, locale }: { t: Dictionary; locale: Locale }) {
 
   return (
     <div className="flex flex-col gap-16 md:gap-20">
-      {/* Hero: the promise on the left, the network on the right. */}
-      <section className="hero-dark relative isolate grid overflow-hidden rounded-card md:grid-cols-[1.05fr_1fr]">
-        <div aria-hidden="true" className="hero-grid absolute inset-0 -z-10" />
-        <div aria-hidden="true" className="hero-glow absolute -top-32 -right-24 -z-10 size-96 rounded-full" />
-
-        <div className="flex flex-col gap-6 p-7 md:p-12">
-          <p className="hero-eyebrow inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-small font-semibold motion-safe:animate-rise-in">
-            <span aria-hidden="true" className="size-2 rounded-full bg-thread motion-safe:animate-pulse" />
-            {copy.eyebrow}
-          </p>
-          <h1 className="hero-title text-[2.4rem] leading-[1.1] font-bold tracking-tight motion-safe:animate-rise-in md:text-[3.25rem]">
-            {copy.headline}
-          </h1>
-          <p className="hero-lead max-w-lg text-[1.075rem] motion-safe:animate-rise-in">{copy.intro}</p>
-          <div className="flex flex-wrap gap-3 motion-safe:animate-rise-in">
-            <Link href={PREVIEW_HREF} className="hero-btn hero-btn-primary">
-              {copy.cta}
-              <span aria-hidden="true">→</span>
-            </Link>
-            <Link href="/book" className="hero-btn hero-btn-ghost">
-              {copy.book}
-            </Link>
-          </div>
-          <ul className="mt-2 grid gap-4 border-t border-line pt-6 sm:grid-cols-3">
-            {highlights.map(([key, item]) => (
-              <li key={key} className="flex flex-col gap-1">
-                <Icon name={key} className="text-thread" />
-                <span className="text-small font-semibold text-ink">{item.title}</span>
-                <span className="text-small text-ink-muted">{item.body}</span>
-              </li>
-            ))}
-          </ul>
+      {/* Hero: a flight above the clouds, the promise, and the search that starts a booking. */}
+      <section className="hero-dark relative isolate flex min-h-[42rem] flex-col justify-end overflow-hidden rounded-card md:min-h-[38rem]">
+        <div className="absolute inset-0 -z-10">
+          <HeroBackdrop />
         </div>
 
-        <div className="relative flex flex-col md:block">
-          {/* Phones: map, then the pass below it. Wider screens: the pass floats over the map. */}
-          <div className="relative h-[24rem] px-4 pt-12 pb-2 md:absolute md:inset-0 md:h-auto md:p-8">
-            <HeroNetwork locale={locale} />
+        <div className="flex flex-col gap-5 p-6 pt-64 md:p-10">
+          <div className="flex max-w-xl flex-col gap-4">
+            <p className="hero-eyebrow inline-flex w-fit items-center gap-2 rounded-full px-3 py-1 text-small font-semibold motion-safe:animate-rise-in">
+              <span aria-hidden="true" className="size-2 rounded-full bg-thread motion-safe:animate-pulse" />
+              {copy.eyebrow}
+            </p>
+            <h1 className="hero-title text-[2.4rem] leading-[1.08] font-bold tracking-tight motion-safe:animate-rise-in md:text-[3.5rem]">
+              {copy.headline}
+            </h1>
+            <p className="hero-lead max-w-lg text-[1.075rem] motion-safe:animate-rise-in">{copy.intro}</p>
+            <div className="flex flex-wrap gap-3 motion-safe:animate-rise-in">
+              <Link href={PREVIEW_HREF} className="hero-btn hero-btn-ghost">
+                {copy.cta}
+                <span aria-hidden="true">→</span>
+              </Link>
+            </div>
           </div>
-          <p className="hero-chip absolute top-4 right-4 rounded-full px-3 py-1 text-small font-semibold md:top-8 md:right-8">
+          <HeroSearch />
+        </div>
+      </section>
+
+      <ul className="-mt-8 grid gap-4 sm:grid-cols-3 md:-mt-12">
+        {highlights.map(([key, item]) => (
+          <li key={key} className="flex gap-3 rounded-card border border-line bg-surface-raised p-5">
+            <Icon name={key} className="shrink-0 text-thread" />
+            <span className="flex flex-col gap-1">
+              <span className="font-semibold text-ink">{item.title}</span>
+              <span className="text-small text-ink-muted">{item.body}</span>
+            </span>
+          </li>
+        ))}
+      </ul>
+
+      {/* The network, with a sample boarding pass. */}
+      <section
+        aria-labelledby="network"
+        className="hero-dark relative isolate grid overflow-hidden rounded-card md:grid-cols-[1fr_1.1fr]"
+      >
+        <div aria-hidden="true" className="hero-grid absolute inset-0 -z-10" />
+        <div className="flex flex-col justify-center gap-4 p-7 md:p-10">
+          <p className="hero-chip w-fit rounded-full px-3 py-1 text-small font-semibold">
             {format(copy.network, { count: localDigits(AIRPORTS.length, locale) })}
           </p>
+          <h2 id="network" className="text-[1.75rem] leading-tight font-bold tracking-tight">
+            {copy.networkTitle}
+          </h2>
+          <p className="text-ink-muted">{copy.networkBody}</p>
+          <Link href="/book" className="hero-btn hero-btn-primary w-fit">
+            {copy.book}
+          </Link>
+        </div>
+
+        <div className="relative flex flex-col md:block md:min-h-[32rem]">
+          {/* Phones: map, then the pass below it. Wider screens: the pass floats over the map. */}
+          <div className="relative h-[24rem] px-4 pt-6 pb-2 md:absolute md:inset-0 md:h-auto md:p-8">
+            <HeroNetwork locale={locale} />
+          </div>
           {/* A sample boarding pass floating over the map. */}
           <div
             aria-hidden="true"

@@ -4,7 +4,6 @@ import { useFrame } from '@react-three/fiber';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
 import {
   BackSide,
-  CanvasTexture,
   DoubleSide,
   LatheGeometry,
   Object3D,
@@ -212,11 +211,6 @@ export function Airframe(props: Props) {
       ))}
 
       <Wings {...props} radius={radius} />
-      <GroundShadow
-        centre={(front - shapes.noseLength + rear + shapes.tailLength) / 2}
-        length={length + shapes.noseLength + shapes.tailLength}
-        span={2 * (radius + WING_SPAN)}
-      />
       {cutaway ? <Roof {...props} radius={radius} /> : null}
     </group>
   );
@@ -537,37 +531,6 @@ function Wings({ type, geometry, livery, segments, still, radius }: Props & { ra
         </group>
       ))}
     </>
-  );
-}
-
-/** A soft shadow on an imaginary ground, so the aircraft sits in space instead of floating. */
-function GroundShadow({ centre, length, span }: { centre: number; length: number; span: number }) {
-  const texture = useMemo(() => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 128;
-    canvas.height = 128;
-    const context = canvas.getContext('2d');
-    if (context) {
-      const gradient = context.createRadialGradient(64, 64, 0, 64, 64, 64);
-      gradient.addColorStop(0, 'rgba(10, 20, 60, 0.55)');
-      gradient.addColorStop(0.55, 'rgba(10, 20, 60, 0.18)');
-      gradient.addColorStop(1, 'rgba(10, 20, 60, 0)');
-      context.fillStyle = gradient;
-      context.fillRect(0, 0, 128, 128);
-    }
-    return new CanvasTexture(canvas);
-  }, []);
-  useEffect(
-    () => () => {
-      texture.dispose();
-    },
-    [texture],
-  );
-  return (
-    <mesh position={[0, -2.6, centre]} rotation={[-Math.PI / 2, 0, 0]} raycast={() => null}>
-      <planeGeometry args={[span * 0.9, length * 1.05]} />
-      <meshBasicMaterial map={texture} transparent depthWrite={false} />
-    </mesh>
   );
 }
 

@@ -337,6 +337,75 @@ h1.text-display {
   color: var(--brand-ink);
   box-shadow: 0 40px 80px -40px rgb(0 0 0 / 0.8);
 }
+/* The painted sunset shown before (or instead of) the 3D flight. */
+.hero-sky {
+  background:
+    radial-gradient(22rem 14rem at 72% 46%, color-mix(in srgb, var(--brand-thread) 75%, transparent), transparent 70%),
+    linear-gradient(
+      180deg,
+      var(--brand-surface) 0%,
+      color-mix(in srgb, var(--brand-primary) 35%, var(--brand-surface)) 35%,
+      color-mix(in srgb, var(--brand-accent) 70%, var(--brand-surface)) 62%,
+      var(--brand-surface-raised) 100%
+    );
+}
+/* Darkens the picture where the words sit, so text stays readable over any cloud. */
+.hero-scrim {
+  background: linear-gradient(
+    0deg,
+    var(--brand-surface) 0%,
+    color-mix(in srgb, var(--brand-surface) 90%, transparent) 42%,
+    transparent 70%
+  );
+}
+@media (min-width: 48rem) {
+  .hero-scrim {
+    background:
+      linear-gradient(
+        90deg,
+        color-mix(in srgb, var(--brand-surface) 94%, transparent) 0%,
+        color-mix(in srgb, var(--brand-surface) 78%, transparent) 30%,
+        color-mix(in srgb, var(--brand-surface) 35%, transparent) 55%,
+        transparent 82%
+      ),
+      linear-gradient(0deg, color-mix(in srgb, var(--brand-surface) 80%, transparent), transparent 45%);
+  }
+}
+.hero-search {
+  display: grid;
+  gap: 0.75rem;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: var(--brand-radius-card);
+  background: color-mix(in srgb, var(--brand-surface-raised) 78%, transparent);
+  padding: 0.9rem;
+  box-shadow: 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(14px);
+}
+@media (min-width: 48rem) {
+  .hero-search {
+    grid-template-columns: 1fr 1fr 1fr auto;
+    align-items: end;
+  }
+}
+.hero-field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: var(--text-small);
+  color: var(--brand-ink-muted);
+}
+.hero-field select,
+.hero-field input {
+  min-height: 3rem;
+  width: 100%;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--brand-radius-control);
+  background: var(--brand-surface);
+  padding: 0 0.75rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--brand-ink);
+}
 .hero-grid {
   background-image:
     linear-gradient(rgb(255 255 255 / 0.05) 1px, transparent 1px),
@@ -662,6 +731,50 @@ h1.text-display {
   .ticket-shine::after {
     animation: cta-shine 1.6s var(--ease-gentle) 0.6s 1;
   }
+}
+/* Cabin price cards under the 3D view, and the button that flies to your seat. */
+.class-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  align-items: flex-start;
+  border: 1px solid var(--brand-line);
+  border-radius: var(--brand-radius-control);
+  background: var(--brand-surface-raised);
+  padding: 0.7rem 0.9rem;
+  text-align: left;
+  transition:
+    border-color 0.2s var(--ease-gentle),
+    box-shadow 0.2s var(--ease-gentle),
+    translate 0.2s var(--ease-gentle);
+}
+.class-card:hover,
+.class-card:focus-visible,
+.class-card[aria-pressed='true'] {
+  border-color: var(--brand-thread);
+  box-shadow: 0 10px 28px -14px color-mix(in srgb, var(--brand-thread) 90%, transparent);
+  translate: 0 -2px;
+}
+.fly-chip {
+  position: absolute;
+  bottom: 0.9rem;
+  left: 50%;
+  translate: -50% 0;
+  min-height: 2.75rem;
+  white-space: nowrap;
+  border-radius: 9999px;
+  background: var(--brand-accent);
+  padding: 0 1.4rem;
+  font-weight: 700;
+  color: var(--brand-on-accent);
+  box-shadow: 0 14px 30px -10px rgb(0 0 0 / 0.7);
+}
+.upgrade-card {
+  border: 1px solid color-mix(in srgb, var(--brand-thread) 55%, transparent);
+  background:
+    radial-gradient(18rem 10rem at 100% 0%, color-mix(in srgb, var(--brand-thread) 28%, transparent), transparent 70%),
+    var(--brand-surface-raised);
+  box-shadow: 0 20px 40px -24px color-mix(in srgb, var(--brand-thread) 80%, transparent);
 }
 .ticket-chip {
   display: inline-flex;

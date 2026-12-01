@@ -28,6 +28,8 @@ import { SeatMap2D } from './seat-map-2d';
 import { SeatPassPreview } from './seat-pass-preview';
 import { alternativesFor, bestSeats, toggleSeat } from './selection-model';
 import { TakenPanel } from './taken-panel';
+import { upgradeFor } from './upgrade-model';
+import { UpgradeOffer } from './upgrade-offer';
 import { heldSeatNos, useHold } from './use-hold';
 import { useSeatMap } from './use-seat-map';
 import { WindowView } from './window/window-view';
@@ -234,8 +236,11 @@ function Chooser({
   const previewSeat = previewNo && selected.includes(previewNo) ? find(previewNo) : undefined;
   const times = depAt && arrAt ? { depAt, arrAt } : null;
 
-  const exitWithMinors =
-    passengers.children + passengers.infants > 0 && chosen.some((s) => s.features.includes('exit'));
+  const minors = passengers.children + passengers.infants > 0;
+  const exitWithMinors = minors && chosen.some((s) => s.features.includes('exit'));
+  // The upgrade is offered for the seat on show, once it is one of the chosen ones.
+  const upgradable = shown && selected.includes(shown.seatNo) && !mine.includes(shown.seatNo) ? shown : null;
+  const upgrade = upgradable ? upgradeFor(drawn, upgradable, selected, minors) : null;
   const tab =
     'min-h-11 flex-1 rounded-control px-4 font-semibold text-primary aria-pressed:bg-primary aria-pressed:text-on-primary disabled:text-ink-muted';
 
@@ -356,6 +361,17 @@ function Chooser({
               focusNo={shown?.seatNo}
               onFocus={setInspected}
               detail={detail}
+            />
+          ) : null}
+          {upgradable && upgrade && !hold.busy ? (
+            <UpgradeOffer
+              from={upgradable}
+              upgrade={upgrade}
+              onAccept={() => {
+                const better = upgrade.seat.seatNo;
+                select(selected.map((no) => (no === upgradable.seatNo ? better : no)));
+                setMessage(format(t.seatMap.chosen, { seat: localDigits(better, locale) }));
+              }}
             />
           ) : null}
           <BestSeatPanel onPick={pickBest} disabled={hold.busy} />

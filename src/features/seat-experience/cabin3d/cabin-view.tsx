@@ -3,14 +3,20 @@
 import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerEvent } from 'react';
 
 import { StitchProgress } from '@/components/states/stitch-progress';
+import type { CabinClass } from '@/contracts/common';
 import { useQuality } from '@/features/three/quality-provider';
 import { SceneErrorBoundary } from '@/features/three/scene-error-boundary';
+import { skyPaletteAt } from '@/features/three/sky';
+import { format } from '@/i18n/dictionary';
+import { localDigits } from '@/i18n/digits';
 import { useI18n } from '@/i18n/i18n-provider';
+import { formatBDT } from '@/lib/money';
 
 import { SeatLegend } from '../seat-legend';
 import { introSeen, markIntroSeen } from '../takeoff/intro-memory';
 import { TakeoffIntro } from '../takeoff/takeoff-intro';
 import type { CabinSceneProps } from './cabin-scene';
+import { classSummaries, type ClassSummary } from './class-summary';
 
 // three.js and the cabin live in their own chunk, requested only for 3D tiers.
 const CabinScene = lazy(() => import('./cabin-scene'));
@@ -27,6 +33,8 @@ type Props = Pick<CabinSceneProps, 'aircraftType' | 'liveryId' | 'seats' | 'sele
   depAt?: string | undefined;
 };
 
+type Camera = { zoom: number; yaw: number; seat: string | null };
+
 const clamp = (n: number) => Math.min(1, Math.max(0, n));
 /** Orbit angle of the opening view: from behind the left wing. */
 const DEFAULT_YAW = -0.7;
@@ -35,7 +43,7 @@ const chip =
 
 /** The 3D cabin with its scroll controls. The 2D grid is its accessible equal. */
 export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depAt, ...scene }: Props) {
-  const { t } = useI18n();
+  const { t, locale } = useI18n();
   const copy = t.seats.cabin;
   const { settings, motion, fallBack, demote } = useQuality();
   const rows = Math.max(1, scene.aircraftType.layout.rows.length - 1);
@@ -48,16 +56,31 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
   }
   const focus = useRef(position);
   // Start on the whole aircraft, seen from a three-quarter angle.
-  const [camera, setCamera] = useState({ zoom: 0, yaw: DEFAULT_YAW });
+  const [camera, setCamera] = useState<Camera>({ zoom: 0, yaw: DEFAULT_YAW, seat: null });
   const view = useRef(camera);
   const zoomBy = (step: number) => {
-    setCamera((c) => ({ ...c, zoom: clamp(c.zoom + step) }));
+    setCamera((c) => ({ ...c, zoom: clamp(c.zoom + step), seat: null }));
   };
   /** Moving along the cabin only makes sense up close. */
   const moveTo = (next: number | ((p: number) => number)) => {
     setPosition(next);
-    setCamera((c) => (c.zoom < 0.5 ? { ...c, zoom: 0.7 } : c));
+    setCamera((c) => ({ ...c, zoom: c.zoom < 0.5 ? 0.7 : c.zoom, seat: null }));
   };
+
+  // The cabins and their prices; pointing at one (or choosing it) lights it up.
+  const cabins = classSummaries(scene.seats);
+  const [pointed, setPointed] = useState<CabinClass | null>(null);
+  const [opened, setOpened] = useState<CabinClass | null>(null);
+  const lit = cabins.find((c) => c.classCode === (pointed ?? opened));
+  const visit = (cabin: ClassSummary) => {
+    setOpened(cabin.classCode);
+    const middle = cabin.rows[Math.floor(cabin.rows.length / 2)] ?? 1;
+    setPosition(along(middle));
+    setCamera((c) => ({ ...c, zoom: 0.85, seat: null }));
+  };
+  const mine = scene.selected.find((no) => parseInt(no, 10) === focusRow) ?? scene.selected.at(-1);
+  const flying = camera.seat !== null && scene.selected.includes(camera.seat);
+  const [palette] = useState(() => skyPaletteAt(depAt ?? new Date()));
   const [painted, setPainted] = useState(false);
   // Decided once per mount, so the intro is not cut short when it is recorded.
   const [intro, setIntro] = useState(() => !introPlayed && !(flightId && introSeen(flightId)));
@@ -94,7 +117,7 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
       const atEnd = event.deltaY < 0 ? view.current.zoom >= 1 : view.current.zoom <= 0;
       if (atEnd) return;
       event.preventDefault();
-      setCamera((c) => ({ ...c, zoom: clamp(c.zoom - event.deltaY / 900) }));
+      setCamera((c) => ({ ...c, zoom: clamp(c.zoom - event.deltaY / 900), seat: null }));
     };
     node.addEventListener('wheel', wheel, { passive: false });
     return () => {
@@ -113,7 +136,7 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
       const spread = Math.hypot(a.x - b.x, a.y - b.y);
       if (pinch.current !== null) {
         const change = (spread - pinch.current) / 400;
-        setCamera((c) => ({ ...c, zoom: clamp(c.zoom + change) }));
+        setCamera((c) => ({ ...c, zoom: clamp(c.zoom + change), seat: null }));
       }
       pinch.current = spread;
       return;
@@ -121,6 +144,7 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
     const dx = event.clientX - last.x;
     const dy = event.clientY - last.y;
     // Sideways orbits around the aircraft; up and down walks along the cabin.
+    if (Math.abs(dx) + Math.abs(dy) < 2) return;
     if (Math.abs(dx) > Math.abs(dy)) {
       setCamera((c) => ({ ...c, yaw: c.yaw - dx / 220 }));
     } else if (dy !== 0) {
@@ -188,7 +212,9 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
                 intro={intro}
                 focus={focus}
                 view={view}
-                focusKey={position + camera.zoom * 10 + camera.yaw * 100}
+                focusKey={position + camera.zoom * 10 + camera.yaw * 100 + (flying ? 1000 : 0)}
+                palette={palette}
+                highlight={lit?.rows ?? null}
                 onReady={onReady}
                 onContextLost={onContextLost}
                 onSlow={onSlow}
@@ -209,9 +235,10 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
           <button
             type="button"
             className={chip}
-            aria-pressed={camera.zoom === 0}
+            aria-pressed={camera.zoom === 0 && !flying}
             onClick={() => {
-              setCamera({ zoom: 0, yaw: DEFAULT_YAW });
+              setOpened(null);
+              setCamera({ zoom: 0, yaw: DEFAULT_YAW, seat: null });
             }}
           >
             {copy.overview}
@@ -239,6 +266,56 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
             +
           </button>
         </div>
+        {mine ? (
+          <button
+            type="button"
+            className="fly-chip"
+            aria-pressed={flying}
+            onPointerDown={(event) => {
+              event.stopPropagation();
+            }}
+            onClick={() => {
+              setCamera((c) => ({ ...c, zoom: 0.85, seat: flying ? null : mine }));
+            }}
+          >
+            {flying ? copy.leaveSeat : format(copy.flyTo, { seat: localDigits(mine, locale) })}
+          </button>
+        ) : null}
+      </div>
+      <div role="group" aria-label={copy.cabins} className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+        {cabins.map((cabin) => (
+          <button
+            key={cabin.classCode}
+            type="button"
+            className="class-card"
+            aria-pressed={opened === cabin.classCode}
+            onPointerEnter={() => {
+              setPointed(cabin.classCode);
+            }}
+            onPointerLeave={() => {
+              setPointed(null);
+            }}
+            onFocus={() => {
+              setPointed(cabin.classCode);
+            }}
+            onBlur={() => {
+              setPointed(null);
+            }}
+            onClick={() => {
+              visit(cabin);
+            }}
+          >
+            <span className="font-semibold">{t.pass.classes[cabin.classCode]}</span>
+            <span className="font-black text-thread">
+              {cabin.fromPoisha === null
+                ? copy.soldOut
+                : format(copy.fromPrice, { price: formatBDT(cabin.fromPoisha, locale) })}
+            </span>
+            <span className="text-small text-ink-muted">
+              {format(copy.seatsFree, { count: localDigits(cabin.free, locale) })}
+            </span>
+          </button>
+        ))}
       </div>
       <label className="flex min-h-11 items-center gap-3 text-small">
         <span>{copy.front}</span>

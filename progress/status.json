@@ -1400,6 +1400,12 @@
       "agent": "orchestrator",
       "kind": "edit",
       "text": "Share image redesigned (navy, route map, sample pass) and site bio/title rewritten in en and bn; no contract change."
+    },
+    {
+      "t": "2026-12-01T13:08:02.632Z",
+      "agent": "orchestrator",
+      "kind": "edit",
+      "text": "3D sunset hero with search bar, above-clouds cabin sky, cabin price cards, fly-to-seat and seat upgrade offer; no contract change."
     }
   ]
 }
