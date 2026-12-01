@@ -1412,6 +1412,12 @@
       "agent": "orchestrator",
       "kind": "edit",
       "text": "Inside-cabin environment: Business suite, warm cabin with seatback screens and large windows, daytime overview, cabin labels, seat hover card and seat panel; no contract change."
+    },
+    {
+      "t": "2026-12-01T14:01:53.219Z",
+      "agent": "orchestrator",
+      "kind": "edit",
+      "text": "New logo mark and plane loading scene; share images redrawn; no contract change."
     }
   ]
 }
