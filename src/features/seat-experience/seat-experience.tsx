@@ -304,6 +304,19 @@ function Chooser({
                   aircraftType={aircraftType}
                   liveryId={map.aircraft.liveryId}
                   {...times}
+                  seats={drawn}
+                  route={detail ? { from: detail.origin.iata, to: detail.destination.iata } : null}
+                  minors={minors}
+                  selected={selected}
+                  onSwitch={
+                    mine.includes(previewSeat.seatNo) || hold.busy
+                      ? undefined
+                      : (better) => {
+                          select(selected.map((no) => (no === previewSeat.seatNo ? better : no)));
+                          setPreviewNo(better);
+                          setInspected(better);
+                        }
+                  }
                   onClose={() => {
                     returnFocus.current = true;
                     setPreviewNo(null);
@@ -321,6 +334,7 @@ function Chooser({
               selected={selected}
               onPick={pickInCabin}
               focusRow={shown?.row ?? chosen[0]?.row ?? null}
+              onStepInside={times ? setPreviewNo : undefined}
               introPlayed={introPlayed}
               onIntroPlayed={() => {
                 setIntroPlayed(true);

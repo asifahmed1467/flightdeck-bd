@@ -66,6 +66,8 @@ export interface Brand {
    * when the website uses a dark theme.
    */
   cabin: { wall: Hex; panel: Hex; floor: Hex; trim: Hex; fabric: Hex };
+  /** The private suite: wood partitions, leather, padded wall panels, brass and lamp light. */
+  suite: { wood: Hex; woodDark: Hex; leather: Hex; quilt: Hex; cushion: Hex; brass: Hex; lamp: Hex; screen: Hex; shell: Hex; upholstery: Hex };
   /** Default aircraft livery (see src/config/liveries). */
   defaultLivery: LiveryId;
   pattern: StitchPattern;
@@ -94,7 +96,19 @@ export const brand = {
     warning: '#fbbf24',
     danger: '#ff8080',
   },
-  cabin: { wall: '#eef3fa', panel: '#ffffff', floor: '#c4d2e6', trim: '#b4c4da', fabric: '#3a4866' },
+  cabin: { wall: '#f1e6d8', panel: '#fbf5ec', floor: '#4b4a52', trim: '#cdbba4', fabric: '#3a4258' },
+  suite: {
+    wood: '#a9714a',
+    woodDark: '#5a3a28',
+    leather: '#6b4a38',
+    quilt: '#f3e7d6',
+    cushion: '#8fa3bd',
+    brass: '#d9a85c',
+    lamp: '#fff0d2',
+    screen: '#0d1626',
+    shell: '#2b2e36',
+    upholstery: '#3d5c8c',
+  },
   defaultLivery: 'nokshi-river',
   pattern: { stitch: 7, gap: 5, weight: 2 },
   radius: { control: 12, card: 20 },

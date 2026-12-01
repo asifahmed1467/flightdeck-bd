@@ -24,6 +24,8 @@ import {
   type CabinGeometry,
 } from './cabin-geometry';
 import { ClassGlow } from './class-glow';
+import { Suites } from './suites';
+import { Pins, type Pin, type PinNodes } from './pins';
 import { Seats3D, type Clock } from './seats-3d';
 
 export interface CabinSceneProps {
@@ -45,6 +47,11 @@ export interface CabinSceneProps {
   view: RefObject<{ zoom: number; yaw: number; seat: string | null }>;
   /** The sky outside, at the departure time. */
   palette: SkyPalette;
+  /** Page elements held over places in the cabin: cabin labels and the seat card. */
+  pins: readonly Pin[];
+  pinNodes: PinNodes;
+  /** The seat under the mouse, or null. */
+  onPoint: (seat: Seat | null) => void;
   /** Rows of the cabin to light up. */
   highlight: readonly number[] | null;
   /** Changes whenever `focus` or `view` does, so a still scene redraws. */
@@ -101,12 +108,14 @@ function World(props: CabinSceneProps) {
       <directionalLight position={[-8, 5, -10]} intensity={0.9} color={props.palette.sun} />
       <Cloudscape
         palette={props.palette}
-        clusters={props.settings.clouds}
+        clusters={Math.round(props.settings.clouds * 1.8)}
         puffs={props.settings.puffs}
         still={still}
         level={-14}
       />
       {props.highlight ? <ClassGlow geometry={geometry} rows={props.highlight} /> : null}
+      <Pins geometry={geometry} pins={props.pins} nodes={props.pinNodes} />
+      <Suites seats={props.seats} geometry={geometry} clock={clock} still={still} />
       <Airframe
         type={aircraftType}
         geometry={geometry}
@@ -123,6 +132,7 @@ function World(props: CabinSceneProps) {
         clock={clock}
         still={still}
         onPick={props.onPick}
+        onPoint={props.onPoint}
       />
     </>
   );

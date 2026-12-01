@@ -1406,6 +1406,12 @@
       "agent": "orchestrator",
       "kind": "edit",
       "text": "3D sunset hero with search bar, above-clouds cabin sky, cabin price cards, fly-to-seat and seat upgrade offer; no contract change."
+    },
+    {
+      "t": "2026-12-01T13:42:03.824Z",
+      "agent": "orchestrator",
+      "kind": "edit",
+      "text": "Inside-cabin environment: Business suite, warm cabin with seatback screens and large windows, daytime overview, cabin labels, seat hover card and seat panel; no contract change."
     }
   ]
 }

@@ -29,6 +29,8 @@ export const seats = {
     soldOut: 'পূর্ণ',
     flyTo: '{seat} আসনে যান',
     leaveSeat: 'আসন থেকে ফিরুন',
+    stepInside: 'ভেতরে যান',
+    seatName: 'আসন {seat}',
   },
   upgrade: {
     eyebrow: 'এই আসন আপগ্রেড করুন',

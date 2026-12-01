@@ -24,6 +24,8 @@ interface Props {
   /** Reduced motion: seats fade in where they are; nothing moves or pulses. */
   still: boolean;
   onPick: (seat: Seat) => void;
+  /** The seat under the pointer, or null. */
+  onPoint?: ((seat: Seat | null) => void) | undefined;
 }
 
 /** A drag that moved more than this many pixels is scrolling, not choosing. */
@@ -78,6 +80,7 @@ function SeatGroup({
   clock,
   still,
   onPick,
+  onPoint,
   shapes,
 }: Omit<Props, 'selected'> & { status: DisplayStatus; shapes: ReturnType<typeof seatShapes> }) {
   const shell = useRef<InstancedMesh>(null);
@@ -141,11 +144,18 @@ function SeatGroup({
         ref={shell}
         args={[shapes.shell, undefined, count]}
         onClick={pick}
+        onPointerMove={(event: ThreeEvent<PointerEvent>) => {
+          event.stopPropagation();
+          // A card follows a mouse only; a finger would hide it.
+          if (event.pointerType !== 'mouse' || event.instanceId === undefined) return;
+          onPoint?.(seats[event.instanceId] ?? null);
+        }}
         onPointerOver={() => {
           document.body.style.cursor = 'pointer';
         }}
         onPointerOut={() => {
           document.body.style.cursor = '';
+          onPoint?.(null);
         }}
         frustumCulled={false}
       >

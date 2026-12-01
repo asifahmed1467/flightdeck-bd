@@ -13,8 +13,8 @@ export const WINDOW_H = 256;
 const VIEW: Record<Stage, { horizon: number; speed: number; cloud: number; ground: boolean }> = {
   taxi: { horizon: 0.55, speed: 14, cloud: 0.2, ground: true },
   takeoff: { horizon: 0.72, speed: 120, cloud: 0.6, ground: true },
-  cruise: { horizon: 0.7, speed: 26, cloud: 1, ground: false },
-  descent: { horizon: 0.64, speed: 40, cloud: 0.7, ground: false },
+  cruise: { horizon: 0.46, speed: 22, cloud: 1, ground: false },
+  descent: { horizon: 0.5, speed: 40, cloud: 0.85, ground: false },
   landing: { horizon: 0.56, speed: 110, cloud: 0.2, ground: true },
 };
 
@@ -199,11 +199,56 @@ function reflection(c: CanvasRenderingContext2D) {
   c.fillRect(0, 0, WINDOW_W, WINDOW_H);
 }
 
+const scatter = (n: number) => {
+  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
+  return v - Math.floor(v);
+};
+
+/** Seen from above: a sea of soft cloud from the horizon down, nearer puffs larger and faster. */
+function cloudSea(c: CanvasRenderingContext2D, frame: WindowFrame, horizon: number) {
+  const { palette } = frame;
+  const view = VIEW[frame.stage];
+  const top = horizon * WINDOW_H;
+  const deck = c.createLinearGradient(0, top - 6, 0, WINDOW_H);
+  deck.addColorStop(0, `${palette.haze}00`);
+  deck.addColorStop(0.06, palette.cloud);
+  deck.addColorStop(1, palette.cloudShade);
+  c.fillStyle = deck;
+  c.fillRect(0, top - 6, WINDOW_W, WINDOW_H - top + 6);
+  for (let i = 0; i < 110; i += 1) {
+    const near = (i / 110) ** 1.4;
+    const r = 5 + near * 34;
+    // Scattered, not in files: a repeatable pseudo-random place for each puff.
+    const x = drifted(scatter(i) * 400, view.speed * (0.15 + near), frame);
+    const y = top + 3 + near * (WINDOW_H - top) + scatter(i + 200) * 14;
+    for (const [dy, colour] of [
+      [r * 0.22, palette.cloudShade],
+      [-r * 0.1, palette.cloud],
+    ] as const) {
+      const puff = c.createRadialGradient(x, y + dy, 0, x, y + dy, r);
+      puff.addColorStop(0, `${colour}e6`);
+      puff.addColorStop(0.55, `${colour}99`);
+      puff.addColorStop(1, `${colour}00`);
+      c.save();
+      c.translate(0, y + dy);
+      c.scale(1, 0.5);
+      c.translate(0, -(y + dy));
+      c.fillStyle = puff;
+      c.fillRect(x - r, y + dy - r, r * 2, r * 2);
+      c.restore();
+    }
+  }
+}
+
 export function paintWindow(c: CanvasRenderingContext2D, frame: WindowFrame): void {
-  const horizon = VIEW[frame.stage].horizon;
-  sky(c, frame, horizon);
-  land(c, frame, horizon);
-  clouds(c, frame);
+  const view = VIEW[frame.stage];
+  // Painted in 192x256 units, whatever the real size of the canvas.
+  c.setTransform(c.canvas.width / WINDOW_W, 0, 0, c.canvas.height / WINDOW_H, 0, 0);
+  sky(c, frame, view.horizon);
+  if (view.ground) {
+    land(c, frame, view.horizon);
+    clouds(c, frame);
+  } else cloudSea(c, frame, view.horizon);
   if (frame.own && frame.sight.wing) wing(c, frame);
   reflection(c);
 }

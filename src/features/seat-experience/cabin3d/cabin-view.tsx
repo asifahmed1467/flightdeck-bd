@@ -4,9 +4,10 @@ import { lazy, Suspense, useCallback, useEffect, useRef, useState, type PointerE
 
 import { StitchProgress } from '@/components/states/stitch-progress';
 import type { CabinClass } from '@/contracts/common';
+import type { Seat } from '@/contracts/seat-map';
 import { useQuality } from '@/features/three/quality-provider';
 import { SceneErrorBoundary } from '@/features/three/scene-error-boundary';
-import { skyPaletteAt } from '@/features/three/sky';
+import { skyPalettes } from '@/features/three/sky';
 import { format } from '@/i18n/dictionary';
 import { localDigits } from '@/i18n/digits';
 import { useI18n } from '@/i18n/i18n-provider';
@@ -17,6 +18,7 @@ import { introSeen, markIntroSeen } from '../takeoff/intro-memory';
 import { TakeoffIntro } from '../takeoff/takeoff-intro';
 import type { CabinSceneProps } from './cabin-scene';
 import { classSummaries, type ClassSummary } from './class-summary';
+import type { Pin } from './pins';
 
 // three.js and the cabin live in their own chunk, requested only for 3D tiers.
 const CabinScene = lazy(() => import('./cabin-scene'));
@@ -29,6 +31,8 @@ type Props = Pick<CabinSceneProps, 'aircraftType' | 'liveryId' | 'seats' | 'sele
   onIntroPlayed: () => void;
   /** Set when choosing seats on a flight: adds the take-off, once per session. */
   flightId?: string;
+  /** Open the view from inside the cabin for a chosen seat. */
+  onStepInside?: ((seatNo: string) => void) | undefined;
   /** Departure time, for the take-off sky. */
   depAt?: string | undefined;
 };
@@ -42,7 +46,7 @@ const chip =
   'min-h-9 min-w-9 rounded-full px-3 text-small font-semibold text-primary aria-pressed:bg-primary aria-pressed:text-on-primary disabled:opacity-40';
 
 /** The 3D cabin with its scroll controls. The 2D grid is its accessible equal. */
-export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depAt, ...scene }: Props) {
+export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depAt, onStepInside, ...scene }: Props) {
   const { t, locale } = useI18n();
   const copy = t.seats.cabin;
   const { settings, motion, fallBack, demote } = useQuality();
@@ -80,7 +84,18 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
   };
   const mine = scene.selected.find((no) => parseInt(no, 10) === focusRow) ?? scene.selected.at(-1);
   const flying = camera.seat !== null && scene.selected.includes(camera.seat);
-  const [palette] = useState(() => skyPaletteAt(depAt ?? new Date()));
+  // Cards held over the 3D view: a tag per cabin from afar, the seat card up close.
+  const pinNodes = useRef(new Map<string, HTMLElement>());
+  const [hovered, setHovered] = useState<Seat | null>(null);
+  const overview = camera.zoom === 0 && !flying;
+  const card = overview ? null : hovered;
+  const pins: Pin[] = overview
+    ? cabins.map((cabin) => ({ key: cabin.classCode, rows: cabin.rows }))
+    : card
+      ? [{ key: 'seat', seatNo: card.seatNo }]
+      : [];
+  // The overview is always in bright daylight, so the aircraft and cabins read clearly.
+  const palette = skyPalettes.noon;
   const [painted, setPainted] = useState(false);
   // Decided once per mount, so the intro is not cut short when it is recorded.
   const [intro, setIntro] = useState(() => !introPlayed && !(flightId && introSeen(flightId)));
@@ -215,6 +230,9 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
                 focusKey={position + camera.zoom * 10 + camera.yaw * 100 + (flying ? 1000 : 0)}
                 palette={palette}
                 highlight={lit?.rows ?? null}
+                pins={pins}
+                pinNodes={pinNodes}
+                onPoint={setHovered}
                 onReady={onReady}
                 onContextLost={onContextLost}
                 onSlow={onSlow}
@@ -222,6 +240,55 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
             </Suspense>
           </SceneErrorBoundary>
         </div>
+        {painted && overview
+          ? cabins.map((cabin) => (
+              // A pointer shortcut only: the price cards below are the keyboard path.
+              <button
+                key={cabin.classCode}
+                ref={(node) => {
+                  if (!node) return;
+                  pinNodes.current.set(cabin.classCode, node);
+                  return () => {
+                    pinNodes.current.delete(cabin.classCode);
+                  };
+                }}
+                type="button"
+                tabIndex={-1}
+                aria-hidden="true"
+                className="cabin-label"
+                onPointerDown={(event) => {
+                  event.stopPropagation();
+                }}
+                onClick={() => {
+                  visit(cabin);
+                }}
+              >
+                <span>{t.pass.classes[cabin.classCode]}</span>
+                <b>
+                  {cabin.fromPoisha === null ? copy.soldOut : formatBDT(cabin.fromPoisha, locale)}
+                </b>
+              </button>
+            ))
+          : null}
+        {painted && card ? (
+          <div
+            ref={(node) => {
+              if (!node) return;
+              pinNodes.current.set('seat', node);
+              return () => {
+                pinNodes.current.delete('seat');
+              };
+            }}
+            className="seat-tag"
+            aria-hidden="true"
+          >
+            <span>
+              <b>{format(copy.seatName, { seat: localDigits(card.seatNo, locale) })}</b>
+              {`${t.pass.classes[card.classCode]} · ${t.seatMap.status[card.status]}`}
+            </span>
+            <b>{formatBDT(card.pricePoisha, locale)}</b>
+          </div>
+        ) : null}
         {painted ? null : (
           <div className="absolute inset-0 flex items-center justify-center">
             <StitchProgress label={copy.loading} />
@@ -267,19 +334,34 @@ export function CabinView({ focusRow, introPlayed, onIntroPlayed, flightId, depA
           </button>
         </div>
         {mine ? (
-          <button
-            type="button"
-            className="fly-chip"
-            aria-pressed={flying}
+          <div
+            className="seat-actions"
             onPointerDown={(event) => {
               event.stopPropagation();
             }}
-            onClick={() => {
-              setCamera((c) => ({ ...c, zoom: 0.85, seat: flying ? null : mine }));
-            }}
           >
-            {flying ? copy.leaveSeat : format(copy.flyTo, { seat: localDigits(mine, locale) })}
-          </button>
+            <button
+              type="button"
+              className="fly-chip fly-chip-quiet"
+              aria-pressed={flying}
+              onClick={() => {
+                setCamera((c) => ({ ...c, zoom: 0.85, seat: flying ? null : mine }));
+              }}
+            >
+              {flying ? copy.leaveSeat : format(copy.flyTo, { seat: localDigits(mine, locale) })}
+            </button>
+            {onStepInside ? (
+              <button
+                type="button"
+                className="fly-chip"
+                onClick={() => {
+                  onStepInside(mine);
+                }}
+              >
+                {copy.stepInside}
+              </button>
+            ) : null}
+          </div>
         ) : null}
       </div>
       <div role="group" aria-label={copy.cabins} className="grid grid-cols-2 gap-2 sm:grid-cols-4">

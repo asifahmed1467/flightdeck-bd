@@ -11,7 +11,7 @@ import type { Seat } from '@/contracts/seat-map';
 import { useQuality } from '@/features/three/quality-provider';
 import { SceneErrorBoundary } from '@/features/three/scene-error-boundary';
 import { skyPalettes, skyPhaseAt } from '@/features/three/sky';
-import { format } from '@/i18n/dictionary';
+import { brandName, format } from '@/i18n/dictionary';
 import { localDigits } from '@/i18n/digits';
 import { useI18n } from '@/i18n/i18n-provider';
 import { formatDhakaTime } from '@/lib/time';
@@ -23,6 +23,7 @@ import { windowSight } from '../window/window-model';
 
 import { interiorFor } from './interior-model';
 import { humLevel, journey, type Stage } from './journey';
+import { SeatHud } from './seat-hud';
 import { SeatIllustration } from './seat-illustration';
 import type { Look } from './trip-scene';
 
@@ -38,6 +39,13 @@ export interface TripPreviewProps {
   depAt: string;
   arrAt: string;
   onClose: () => void;
+  /** The seat map, for the other cabins on offer. */
+  seats: readonly Seat[];
+  selected: readonly string[];
+  minors: boolean;
+  route: { from: string; to: string } | null;
+  /** Move to another seat from inside; absent once the seat is held. */
+  onSwitch?: ((seatNo: string) => void) | undefined;
 }
 
 /** "Your trip from 12A": the view from the seat through the five moments of the flight. */
@@ -48,13 +56,19 @@ export default function TripPreview({
   depAt,
   arrAt,
   onClose,
+  seats,
+  selected,
+  minors,
+  route,
+  onSwitch,
 }: TripPreviewProps) {
   const { t, locale } = useI18n();
   const copy = t.seats.trip;
   const { settings, motion, fallBack } = useQuality();
   const still = motion === 'reduced';
   const stages = journey(depAt, arrAt);
-  const [stage, setStage] = useState<Stage>('taxi');
+  // Open above the clouds: the view people come to see.
+  const [stage, setStage] = useState<Stage>('cruise');
   const [playing, setPlaying] = useState(false);
   const [humming, setHumming] = useState(false);
   const [painted, setPainted] = useState(false);
@@ -79,14 +93,19 @@ export default function TripPreview({
   // Window seats start turned towards the window; others look ahead.
   const towards = seat.side === 'left' ? 1 : -1;
   const windowYaw = towards * (seat.features.includes('window') ? 0.62 : 0.4);
-  const startYaw = seat.features.includes('window') ? windowYaw * 0.65 : 0;
-  const look = useRef<Look>({ yaw: startYaw, pitch: -0.16 });
+  // A suite opens facing its screen; a window seat turns a little to the view.
+  const startYaw =
+    seat.classCode === 'BIZ' ? towards * 0.06 : seat.features.includes('window') ? windowYaw * 0.65 : 0;
+  const look = useRef<Look>({ yaw: startYaw, pitch: -0.16, close: false });
   const [lookKey, setLookKey] = useState('start');
+  /** Leaning in to the window. */
+  const [close, setClose] = useState(false);
   const drag = useRef<{ x: number; y: number } | null>(null);
 
-  function turn(yaw: number, pitch: number) {
-    look.current = { yaw: clamp(yaw, 1.9), pitch: clamp(pitch, 0.6) };
-    setLookKey(`${look.current.yaw.toFixed(2)}:${look.current.pitch.toFixed(2)}`);
+  function turn(yaw: number, pitch: number, atWindow = false) {
+    look.current = { yaw: clamp(yaw, 1.9), pitch: clamp(pitch, 0.6), close: atWindow };
+    setClose(atWindow);
+    setLookKey(`${look.current.yaw.toFixed(2)}:${look.current.pitch.toFixed(2)}:${String(atWindow)}`);
   }
   function move(event: PointerEvent) {
     const from = drag.current;
@@ -96,6 +115,7 @@ export default function TripPreview({
     turn(
       look.current.yaw + (event.clientX - from.x) / 220,
       look.current.pitch + (event.clientY - from.y) / 300,
+      look.current.close,
     );
   }
   const release = () => {
@@ -186,6 +206,7 @@ export default function TripPreview({
         </button>
       </div>
 
+      <div className="relative">
       <div
         role="img"
         aria-label={details.join(' ')}
@@ -197,7 +218,7 @@ export default function TripPreview({
         onPointerMove={move}
         onPointerUp={release}
         onPointerCancel={release}
-        className={`relative h-[60dvh] min-h-80 overflow-hidden rounded-card border border-line bg-surface-sunken select-none ${settings ? 'cursor-grab touch-none' : ''}`}
+        className={`relative h-[68dvh] min-h-96 overflow-hidden rounded-card border border-line bg-surface-sunken select-none ${settings ? 'cursor-grab touch-none' : ''}`}
       >
         {settings ? (
           <>
@@ -216,6 +237,12 @@ export default function TripPreview({
                     liveryId={liveryId}
                     seat={seat}
                     sight={sight}
+                    screen={{
+                      brandName: brandName(locale),
+                      seat: seatName,
+                      from: route?.from ?? '',
+                      to: route?.to ?? '',
+                    }}
                     stage={stage}
                     palette={palette}
                     sunSide={sunSide}
@@ -238,6 +265,16 @@ export default function TripPreview({
         ) : (
           illustration
         )}
+      </div>
+        <SeatHud
+          seat={seat}
+          seats={seats}
+          selected={selected}
+          minors={minors}
+          pitchInches={pitchInches}
+          onSwitch={onSwitch}
+          onClose={onClose}
+        />
       </div>
 
       {settings ? (
@@ -262,9 +299,10 @@ export default function TripPreview({
           ))}
           <button
             type="button"
+            aria-pressed={close}
             className={small}
             onClick={() => {
-              turn(towards * 1.25, -0.2);
+              turn(towards * (Math.PI / 2), 0, true);
             }}
           >
             {copy.look.window}

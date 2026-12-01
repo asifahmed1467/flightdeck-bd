@@ -1,22 +1,60 @@
 'use client';
 
+import { RoundedBox } from '@react-three/drei';
 import { useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { BackSide, DoubleSide, Object3D, type CanvasTexture, type InstancedMesh } from 'three';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { Object3D, type CanvasTexture, type InstancedMesh } from 'three';
 
 import { brand } from '@/config/brand';
 import type { CabinClass } from '@/contracts/common';
 import { fabricTexture } from '@/features/three/fabric-texture';
 import { passengerSeat } from '@/features/three/seat-geometry';
 
-import { seatColours } from '../seat-colours';
-
+import { CabinShell } from './cabin-shell';
 import { SEAT_W, type Interior, type InteriorSeat } from './interior-model';
+import { SuiteInterior, SUITE } from './suite-interior';
 
-const { colors, cabin } = brand;
-export const WINDOW_Y = 1.04;
-/** Windows sit a little ahead of the seat, as the passenger sees them. */
-export const WINDOW_AHEAD = 0.34;
+const { colors, cabin, suite } = brand;
+
+/** The back of every seat ahead: a screen, the folded tray table and its latch. */
+function SeatScreens({ seats, screen }: { seats: InteriorSeat[]; screen: CanvasTexture }) {
+  return (
+    <>
+      {seats.map((seat) => (
+        <group
+          key={`${String(seat.x)}:${String(seat.z)}`}
+          position={[seat.x, 0.92, seat.z + 0.385]}
+          rotation={[0.12, 0, 0]}
+        >
+          <mesh>
+            <boxGeometry args={[0.35, 0.235, 0.012]} />
+            <meshStandardMaterial color={suite.screen} roughness={0.15} metalness={0.3} />
+          </mesh>
+          <mesh position={[0, 0, 0.008]}>
+            <planeGeometry args={[0.32, 0.2]} />
+            <meshBasicMaterial map={screen} toneMapped={false} />
+          </mesh>
+          <mesh position={[0, -0.255, -0.005]}>
+            <boxGeometry args={[0.35, 0.2, 0.022]} />
+            <meshStandardMaterial color={suite.quilt} roughness={0.35} />
+          </mesh>
+          <mesh position={[0, -0.145, 0.012]}>
+            <boxGeometry args={[0.07, 0.014, 0.014]} />
+            <meshStandardMaterial color={cabin.trim} metalness={0.7} roughness={0.25} />
+          </mesh>
+          {/* The headrest wing wrapping over the top. */}
+          <RoundedBox args={[0.27, 0.13, 0.05]} radius={0.023} position={[0, 0.19, -0.02]}>
+            <meshStandardMaterial
+              color={suite.quilt}
+              emissive={suite.quilt}
+              emissiveIntensity={0.1}
+              roughness={0.9}
+            />
+          </RoundedBox>
+        </group>
+      ))}
+    </>
+  );
+}
 
 function ClassSeats({
   classCode,
@@ -52,11 +90,12 @@ function ClassSeats({
       mesh.instanceMatrix.needsUpdate = true;
     }
   }, [seats, parts]);
-  const colour = seatColours(classCode, 'available').shell;
+  // Blue upholstery (leather in Business), dark moulded backs and cream headrest covers.
+  const colour = classCode === 'BIZ' ? suite.leather : suite.upholstery;
   const layers = [
-    { geometry: parts.fabric, colour, fabric: true, roughness: 0.92 },
-    { geometry: parts.trim, colour: cabin.trim, fabric: false, roughness: 0.45 },
-    { geometry: parts.cover, colour: colors.thread, fabric: true, roughness: 0.85 },
+    { geometry: parts.fabric, colour, fabric: true, roughness: 0.85 },
+    { geometry: parts.trim, colour: suite.shell, fabric: false, roughness: 0.35 },
+    { geometry: parts.cover, colour: suite.quilt, fabric: false, roughness: 0.9 },
   ];
 
   return (
@@ -82,12 +121,14 @@ function ClassSeats({
   );
 }
 
-/** Floor, walls, ceiling, bins, windows and seats around the passenger. */
+/** Everything around the passenger: the cabin, then either rows of seats or a private suite. */
 export function CabinInterior({
   interior,
   side,
   ownWindow,
   otherWindow,
+  screen,
+  isSuite,
   segments,
   night,
 }: {
@@ -95,101 +136,40 @@ export function CabinInterior({
   side: 'left' | 'right';
   ownWindow: CanvasTexture;
   otherWindow: CanvasTexture;
+  screen: CanvasTexture;
+  isSuite: boolean;
   segments: number;
   night: boolean;
 }) {
-  const { halfWidth, front, back, rows, aisles, bulkheadZ } = interior;
-  const length = back - front;
-  const middle = (front + back) / 2;
-  const bin = useMemo(() => new RoundedBoxGeometry(0.46, 0.3, 0.88, 2, 0.08), []);
-  useEffect(
-    () => () => {
-      bin.dispose();
-    },
-    [bin],
-  );
-  const classes = [...new Set(interior.seats.map((s) => s.classCode))];
-  const bins = Array.from({ length: Math.ceil(length / 0.9) }, (_, i) => front + 0.45 + i * 0.9);
-  const ownSide = side === 'left' ? -1 : 1;
+  const { bulkheadZ, halfWidth } = interior;
+  // A suite stands in place of the seats it covers.
+  const seats = isSuite
+    ? interior.seats.filter(
+        (s) =>
+          Math.sign(s.x) !== (side === 'left' ? -1 : 1) || s.z < SUITE.front - 0.5 || s.z > SUITE.back + 0.4,
+      )
+    : interior.seats;
+  const classes = [...new Set(seats.map((s) => s.classCode))];
 
   return (
     <group>
-      <mesh position={[0, -0.03, middle]}>
-        <boxGeometry args={[halfWidth * 2, 0.06, length]} />
-        <meshStandardMaterial color={cabin.fabric} map={fabricTexture()} roughness={1} />
-      </mesh>
-      {aisles.map((x) =>
-        [-0.16, 0.16].map((offset) =>
-          Array.from({ length: Math.floor(length / 0.24) }, (_, i) => (
-            <mesh key={`${String(x + offset)}:${String(i)}`} position={[x + offset, 0.003, front + i * 0.24]}>
-              <boxGeometry args={[0.014, 0.003, 0.13]} />
-              <meshBasicMaterial color={colors.thread} />
-            </mesh>
-          )),
-        ),
-      )}
-
-      {[-1, 1].map((wall) => (
-        <group key={wall}>
-          <mesh position={[wall * halfWidth, 0.74, middle]} rotation={[0, (-wall * Math.PI) / 2, 0]}>
-            <planeGeometry args={[length, 1.52]} />
-            <meshStandardMaterial color={cabin.wall} roughness={0.7} side={DoubleSide} />
-          </mesh>
-          {rows.map(({ row, z }) => (
-            <group
-              key={row}
-              position={[wall * (halfWidth - 0.006), WINDOW_Y, z - WINDOW_AHEAD]}
-              rotation={[0, (-wall * Math.PI) / 2, 0]}
-            >
-              <mesh scale={[0.15, 0.2, 1]}>
-                <circleGeometry args={[1, 40]} />
-                <meshBasicMaterial
-                  map={z === 0 && wall === ownSide ? ownWindow : otherWindow}
-                  toneMapped={false}
-                />
-              </mesh>
-              {/* Moulded reveal around the pane. */}
-              <mesh scale={[0.16, 0.212, 0.1]} position={[0, 0, 0.004]}>
-                <torusGeometry args={[1, 0.11, 10, 40]} />
-                <meshStandardMaterial color={cabin.panel} roughness={0.35} />
-              </mesh>
-              <mesh scale={[0.19, 0.25, 0.04]}>
-                <torusGeometry args={[1, 0.05, 6, 40]} />
-                <meshStandardMaterial color={cabin.trim} roughness={0.6} />
-              </mesh>
-            </group>
-          ))}
-          {bins.map((z) => (
-            <group key={z} position={[wall * (halfWidth - 0.24), 1.56, z]}>
-              <mesh geometry={bin} rotation={[0, 0, wall * 0.22]}>
-                <meshStandardMaterial color={cabin.panel} roughness={0.35} metalness={0.05} />
-              </mesh>
-              <mesh position={[-wall * 0.2, -0.12, 0]}>
-                <boxGeometry args={[0.03, 0.025, 0.16]} />
-                <meshStandardMaterial color={cabin.fabric} metalness={0.5} roughness={0.3} />
-              </mesh>
-            </group>
-          ))}
-          {/* Wash light along the bins. */}
-          <mesh position={[wall * (halfWidth - 0.5), 1.74, middle]}>
-            <boxGeometry args={[0.04, 0.012, length]} />
-            <meshBasicMaterial color={night ? colors.thread : cabin.panel} toneMapped={false} />
-          </mesh>
-        </group>
-      ))}
-
-      <mesh position={[0, 1.46, middle]} rotation={[-Math.PI / 2, 0, 0]} scale={[1, 1, 0.5]}>
-        <cylinderGeometry args={[halfWidth, halfWidth, length, segments, 1, true, -Math.PI / 2, Math.PI]} />
-        <meshStandardMaterial color={cabin.wall} roughness={0.8} side={BackSide} />
-      </mesh>
-
-      {bulkheadZ === null
+      <CabinShell
+        // A suite is deeper than a seat row: the cabin must reach past its front wall.
+        interior={isSuite ? { ...interior, front: Math.min(interior.front, SUITE.front - 0.9) } : interior}
+        side={side}
+        ownWindow={ownWindow}
+        otherWindow={otherWindow}
+        segments={segments}
+        night={night}
+      />
+      {isSuite ? <SuiteInterior interior={interior} side={side} screen={screen} /> : null}
+      {isSuite || bulkheadZ === null
         ? null
         : [-1, 1].map((wall) => (
             <group key={wall} position={[wall * (halfWidth / 2 + 0.14), 0.8, bulkheadZ - 0.05]}>
               <mesh>
                 <boxGeometry args={[halfWidth - 0.28, 1.6, 0.06]} />
-                <meshStandardMaterial color={cabin.floor} roughness={0.6} />
+                <meshStandardMaterial color={suite.wood} roughness={0.4} />
               </mesh>
               <mesh position={[0, 0.2, 0.035]}>
                 <ringGeometry args={[0.15, 0.165, 8]} />
@@ -197,15 +177,18 @@ export function CabinInterior({
               </mesh>
             </group>
           ))}
-
-      {classes.map((classCode) => (
-        <ClassSeats
-          key={classCode}
-          classCode={classCode}
-          segments={segments}
-          seats={interior.seats.filter((s) => s.classCode === classCode)}
-        />
-      ))}
+      {/* Named so the camera can clear the seats away when leaning in to the window. */}
+      <group name="furniture">
+        {classes.map((classCode) => (
+          <ClassSeats
+            key={classCode}
+            classCode={classCode}
+            segments={segments}
+            seats={seats.filter((s) => s.classCode === classCode)}
+          />
+        ))}
+        {isSuite ? null : <SeatScreens seats={seats.filter((s) => s.z < -0.1)} screen={screen} />}
+      </group>
     </group>
   );
 }

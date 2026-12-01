@@ -29,6 +29,8 @@ export const seats = {
     soldOut: 'Full',
     flyTo: 'Fly to seat {seat}',
     leaveSeat: 'Leave the seat',
+    stepInside: 'Step inside',
+    seatName: 'Seat {seat}',
   },
   upgrade: {
     eyebrow: 'Upgrade this seat',
